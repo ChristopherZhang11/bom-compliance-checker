@@ -108,8 +108,8 @@ flowchart LR
 ### Option A: Run Locally with Python (3.9+)
 
 ```bash
-git clone https://github.com/ChristopherZhang11/super-guacamole.git
-cd super-guacamole
+git clone https://github.com/ChristopherZhang11/bom-compliance-checker.git
+cd bom-compliance-checker
 pip install -r requirements.txt
 python run_server.py --host 0.0.0.0 --port 8765
 ```
@@ -205,7 +205,7 @@ This core framework is 100% free and open-source under the MIT License. If your 
 
 ### How to Reach Me
 - **Email (Global / Enterprise Inquiries)**: [chris19960307@gmail.com](mailto:chris19960307@gmail.com)
-- **Feature Requests & Bug Reports**: Open a [GitHub Issue](https://github.com/ChristopherZhang11/super-guacamole/issues/new) or join [GitHub Discussions](https://github.com/ChristopherZhang11/super-guacamole/discussions).
+- **Feature Requests & Bug Reports**: Open a [GitHub Issue](https://github.com/ChristopherZhang11/bom-compliance-checker/issues/new) or join [GitHub Discussions](https://github.com/ChristopherZhang11/bom-compliance-checker/discussions).
 - **WeChat (Custom Development / Collaboration)**: Scan the QR code below and note **`GitHub BOM`** when adding:
 
 <p align="left">
