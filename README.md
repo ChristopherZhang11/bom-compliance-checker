@@ -204,8 +204,9 @@ This core framework is 100% free and open-source under the MIT License. If your 
 - **Local AI / Air-Gapped Private Deployment**: Turnkey deployment & prompt/accuracy tuning with Ollama, vLLM, or intranet DeepSeek/Qwen models so zero proprietary data leaves your LAN.
 
 ### How to Reach Me
+- **Email (Global / Enterprise Inquiries)**: [chris19960307@gmail.com](mailto:chris19960307@gmail.com)
 - **Feature Requests & Bug Reports**: Open a [GitHub Issue](https://github.com/ChristopherZhang11/super-guacamole/issues/new) or join [GitHub Discussions](https://github.com/ChristopherZhang11/super-guacamole/discussions).
-- **Custom Development / Enterprise Collaboration (WeChat)**: Scan the QR code below and note **`GitHub BOM`** when adding:
+- **WeChat (Custom Development / Collaboration)**: Scan the QR code below and note **`GitHub BOM`** when adding:
 
 <p align="left">
   <img src="docs/images/wechat-qr.jpg" alt="WeChat Contact QR Code" width="200">

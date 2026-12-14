@@ -177,8 +177,9 @@ docker compose up -d
 - **本地 AI / 断网内网私有化部署**：协助部署与调优 Ollama / vLLM / 企业内网 DeepSeek 或 Qwen 模型，保障涉密协议与 BOM 全程不出内网。
 
 ### 联系方式
+- **邮箱（海内外商务 / 定制咨询）**：[chris19960307@gmail.com](mailto:chris19960307@gmail.com)
 - **功能建议与问题反馈**：欢迎直接提交 [GitHub Issue](https://github.com/ChristopherZhang11/super-guacamole/issues/new) 或在 [GitHub Discussions](https://github.com/ChristopherZhang11/super-guacamole/discussions) 交流。
-- **定制开发 / 私有化部署 / 行业交流（微信）**：扫码添加作者微信，**添加时请备注 `GitHub BOM`** 以便快速通过：
+- **微信（定制开发 / 私有化部署 / 行业交流）**：扫码添加作者微信，**添加时请备注 `GitHub BOM`** 以便快速通过：
 
 <p align="left">
   <img src="docs/images/wechat-qr.jpg" alt="作者微信二维码" width="200">
