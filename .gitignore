@@ -1,0 +1,33 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments & optional offline vendored packages
+.venv/
+venv/
+env/
+vendor/
+python_embed/
+
+# Runtime database, user uploads, generated reports & backups (NEVER commit)
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.log
+data/uploads/
+data/reports/
+data/catalog_backups/
+
+# Local secrets & environment files
+.env
+.env.local
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

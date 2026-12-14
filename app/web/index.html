@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOM 关键器件归档校核系统 v2.0</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#fff; --line:#e3e8ef; --text:#1f2937; --muted:#6b7280;
+  --brand:#1f4e8c; --brand-soft:#e8f0fb; --brand-line:#b9cbe3;
+  --red:#c92a2a; --red-soft:#fdecec; --red-line:#f4b9b9;
+  --amber:#a16207; --amber-soft:#fef6e0; --amber-line:#f0d595;
+  --green:#1c7a4a; --green-soft:#e7f6ee; --green-line:#b9e0cb;
+  --gray:#5b6472; --gray-soft:#eef1f5; --blue:#1f5fa8; --blue-soft:#e7f1fb; --blue-line:#c3d9f0;
+  --purple:#6d28d9; --purple-soft:#ede9fe;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+header{background:var(--brand);color:#fff;padding:0 24px;display:flex;align-items:center;gap:14px;height:56px}
+header .logo{font-weight:700;font-size:16px}
+header .ver{font-size:11.5px;opacity:.9;border:1px solid rgba(255,255,255,.38);padding:2px 8px;border-radius:10px}
+header .spacer{flex:1}
+header .who{font-size:12.5px;opacity:.92;white-space:nowrap}
+.hdr-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;font-family:inherit;font-size:12.5px;padding:6px 12px;border-radius:7px;cursor:pointer}
+.hdr-btn.solid{background:#fff;color:var(--brand);border-color:#fff;font-weight:600}
+
+nav{background:#fff;border-bottom:1px solid var(--line);padding:0 24px;display:flex;gap:2px;align-items:stretch;flex-wrap:wrap}
+nav button{background:none;border:none;padding:13px 15px;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;white-space:nowrap}
+nav button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+nav .grp{font-size:11.5px;color:#9aa4b2;padding:0 6px 0 16px;align-self:center;border-left:1px solid var(--line);margin-left:8px}
+
+main{max-width:1320px;margin:0 auto;padding:22px 24px 60px}
+.page{display:none}
+.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card + .card{margin-top:16px}
+h2{font-size:15px;margin:0 0 14px;font-weight:600}
+h2 .num{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;align-items:center;justify-content:center;margin-right:8px}
+.hint{font-size:12px;color:var(--muted);font-weight:400}
+.drop{border:2px dashed #b9c6d6;border-radius:12px;background:#fbfcfe;padding:28px 20px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+.drop .big{font-size:15px;font-weight:700;margin:6px 0}
+.drop .sub{font-size:12.5px;color:var(--muted);line-height:1.7}
+.files{list-style:none;margin:12px 0 0;padding:0}
+.files li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:13px}
+.files .x{margin-left:auto;color:#9aa4b2;cursor:pointer}
+.files .x:hover{color:var(--red)}
+
+.form{display:grid;grid-template-columns:150px 1fr;gap:12px 16px;align-items:start;margin-top:6px}
+.form label{font-size:13px;color:#42505f;padding-top:8px}
+.form label .req{color:var(--red);margin-left:2px}
+.form .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=text],input[type=password],select,textarea{font-family:inherit;font-size:13.5px;padding:8px 12px;border:1px solid #cdd6e1;border-radius:7px;background:#fff;color:var(--text);min-width:260px;max-width:100%}
+textarea{min-height:80px;width:100%}
+.radios{display:flex;gap:10px;flex-wrap:wrap}
+.radio{border:1px solid #cdd6e1;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;background:#fff}
+.radio b{display:block}
+.radio span{font-size:11.5px;color:var(--muted)}
+.radio.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+
+.btn{background:var(--brand);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-block}
+.btn:hover{background:#173d6e}
+.btn:disabled{background:#9fb3cc;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand-line)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.sm{padding:6px 12px;font-size:12.5px}
+.actions{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap}
+
+.table-scroll{overflow:auto;max-height:65vh}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+th{background:#f7f9fc;font-weight:600;font-size:12.5px;color:#42505f;white-space:nowrap;position:sticky;top:0;z-index:2}
+tbody tr.row-red{background:var(--red-soft)}
+tbody tr.row-amber{background:var(--amber-soft)}
+tbody tr.row-gray{background:#f8fafc;color:var(--muted)}
+th.th-grp-req{background:#0f172a;color:#fff;text-align:center;border-right:2px solid #94a3b8;position:static}
+th.th-grp-bom{background:#1e293b;color:#fff;text-align:center;position:static}
+th.req-col-end,td.req-col-end{border-right:2px solid #cbd5e1}
+td.req-col{background:#f8fafc;vertical-align:middle}
+th.th-seq{background:#f1f5f9;color:#42505f;text-align:center;width:52px;border-right:1px solid #cbd5e1;position:sticky;left:0;z-index:3}
+td.seq{text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;background:#fff;position:sticky;left:0;z-index:1;border-right:1px solid #eef2f7}
+tbody tr.row-red td.seq{background:var(--red-soft)}
+tbody tr.row-amber td.seq{background:var(--amber-soft)}
+tbody tr.row-gray td.seq{background:#f8fafc}
+.rule-edit-inp{width:100%;min-width:84px;padding:5px 7px;font-size:12.5px;border:1px solid #cdd6e1;border-radius:5px;background:#fff}
+.modal-card.xl{max-width:960px}
+.modal-card.xxl{max-width:1180px}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filter-bar select,.filter-bar input[type=text]{min-width:160px;padding:7px 10px;font-size:13px}
+.filter-bar label.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#42505f;cursor:pointer;user-select:none}
+.check-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:#f8fafc;margin-bottom:12px;font-size:13px}
+.check-banner.fail{background:var(--red-soft);border-color:var(--red-line)}
+.check-banner.ok{background:var(--green-soft);border-color:var(--green-line)}
+.pill{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill.red{background:var(--red);color:#fff}
+.pill.amber{background:#e0a52b;color:#fff}
+.pill.green{background:var(--green);color:#fff}
+.pill.gray{background:#98a2b3;color:#fff}
+.pill.blue{background:var(--blue);color:#fff}
+.pill.purple{background:var(--purple);color:#fff}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#f4f6f9;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.note{color:var(--muted);font-size:12px;line-height:1.6}
+
+.verdict{border-radius:10px;padding:15px 18px;display:flex;align-items:flex-start;gap:14px;border:1px solid var(--red-line);background:var(--red-soft);margin-bottom:14px}
+.verdict .dot{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex:0 0 auto}
+.verdict .vbox{flex:1}
+.verdict .txt{font-size:15px;font-weight:700;color:#8f1d1d}
+.verdict .sub{font-size:12.5px;color:#a14343;margin-top:4px}
+.verdict.v-green{border-color:var(--green-line);background:var(--green-soft)}
+.verdict.v-green .dot{background:var(--green)}
+.verdict.v-green .txt{color:var(--green)}
+.verdict.v-green .sub{color:#3f7a5c}
+
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.count{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px 15px}
+.count .n{font-size:22px;font-weight:700}
+.count .l{font-size:12px;color:var(--muted);margin-top:2px}
+.count.f-red .n{color:var(--red)}
+.count.f-amber .n{color:var(--amber)}
+.count.f-green .n{color:var(--green)}
+.count.f-blue .n{color:var(--blue)}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{font-family:inherit;font-size:12.5px;padding:6px 13px;border:1px solid #cdd6e1;background:#fff;color:#42505f;border-radius:20px;cursor:pointer}
+.filters button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+
+.agr-wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:stretch}
+.agr-wrap > .card{display:flex;flex-direction:column;height:68vh;min-height:460px;overflow:hidden}
+.agr-wrap > .card + .card{margin-top:0}
+#agr-list{flex:1;min-height:0;overflow:auto;padding-right:2px}
+#agr-rules{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#agr-rules .table-scroll{flex:1;min-height:0;max-height:none;overflow:auto}
+.agr-item{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px;cursor:pointer;background:#fff}
+.agr-item.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.proj-card{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}
+
+#login-modal,.modal-mask{position:fixed;inset:0;z-index:160;background:rgba(15,32,56,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card,.modal-card{width:100%;max-width:400px;background:#fff;border-radius:12px;padding:24px;box-shadow:0 18px 50px rgba(15,32,56,.28);max-height:88vh;overflow:auto}
+.modal-card.wide{max-width:560px}
+.auth-tabs{display:flex;gap:6px;background:#f1f5f9;padding:4px;border-radius:8px;margin-bottom:14px}
+.auth-tabs button{flex:1;border:none;background:transparent;padding:7px 10px;border-radius:6px;font-size:13px;font-weight:600;color:#42505f;cursor:pointer}
+.auth-tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.guest-box{max-width:420px;margin:42px auto;padding:28px 26px}
+.guest-box h2{justify-content:center;font-size:19px;margin-bottom:16px}
+.guest-box .lf{display:block;font-size:12.5px;color:#42505f;margin-bottom:12px;text-align:left}
+.guest-box .lf input{display:block;width:100%;min-width:0;margin-top:5px}
+.switch-lbl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text);cursor:pointer;font-weight:500}
+.switch-lbl input{width:auto;min-width:0;margin:0}
+.login-card .lf,.modal-card .lf{display:block;font-size:12.5px;color:#42505f;margin-bottom:12px}
+.login-card .lf input,.modal-card .lf input,.modal-card .lf select,.modal-card .lf textarea{display:block;width:100%;min-width:0;margin-top:5px}
+.agr-checks{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:7px;background:#f8fafc;max-height:170px;overflow:auto}
+.agr-checks label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;padding:2px 0}
+.agr-checks input{width:auto;min-width:0;margin:0}
+.proj-card .proj-ops{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.btn.danger-ghost{background:#fff;color:var(--red);border:1px solid var(--red-line)}
+.btn.danger-ghost:hover{background:var(--red-soft)}
+.alert{border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:12px;line-height:1.6}
+.alert.red{background:var(--red-soft);border:1px solid var(--red-line);color:#8f1d1d}
+.alert.green{background:var(--green-soft);border:1px solid var(--green-line);color:var(--green)}
+.alert.blue{background:var(--blue-soft);border:1px solid var(--blue-line);color:var(--blue)}
+.alert.amber{background:var(--amber-soft);border:1px solid var(--amber-line);color:var(--amber)}
+
+#toasts{position:fixed;top:66px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:420px}
+.toast{background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;font-size:13px;box-shadow:0 6px 20px rgba(16,24,40,.12)}
+.toast.ok{border-left-color:var(--green)}
+.toast.error{border-left-color:var(--red)}
+@media(max-width:900px){.form{grid-template-columns:1fr}.agr-wrap{grid-template-columns:1fr}.agr-wrap > .card{height:auto;max-height:70vh}}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">BOM 校核系统</span>
+  <span class="ver">v2.0 · Open Source</span>
+  <span class="spacer"></span>
+  <span class="who" id="who" hidden>—</span>
+  <button class="hdr-btn" id="pwd-open-btn" type="button" hidden>修改密码</button>
+  <button class="hdr-btn" id="logout-btn" type="button" hidden>退出登录</button>
+</header>
+
+<!-- 修改个人密码弹窗 -->
+<div id="pwd-modal" class="modal-mask" hidden>
+  <div class="modal-card">
+    <h2 style="margin-bottom:12px">修改登录密码</h2>
+    <form id="pwd-form">
+      <label class="lf">原密码<input id="pwd-old" type="password" required autocomplete="current-password"></label>
+      <label class="lf">新密码（至少 4 位）<input id="pwd-new" type="password" required autocomplete="new-password"></label>
+      <label class="lf">确认新密码<input id="pwd-new2" type="password" required autocomplete="new-password"></label>
+      <div id="pwd-error" class="alert red" hidden></div>
+      <div class="actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn ghost sm" id="pwd-cancel" type="button">取消</button>
+        <button class="btn sm" type="submit">确认修改</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<nav id="app-nav">
+  <button type="button" data-view="check" data-check-only hidden>BOM 校核</button>
+  <button type="button" data-view="result" data-check-only hidden>校核结果</button>
+  <button type="button" data-view="runhist" data-check-only hidden>校核历史</button>
+  <span class="grp" data-manage-only hidden>管理</span>
+  <button type="button" data-view="req" data-manage-only hidden>需求上传</button>
+  <button type="button" data-view="agr" data-manage-only hidden>协议与项目管理</button>
+  <button type="button" data-view="auth" data-manage-only hidden>客户与资料库</button>
+</nav>
+
+<main>
+  <!-- 0. 未登录：直接展示简洁账号登录界面（无权限说明） -->
+  <section id="view-guest" class="page">
+    <div class="card guest-box">
+      <h2 id="auth-card-title">账号登录</h2>
+      <div class="auth-tabs" id="auth-tabs">
+        <button type="button" class="on" data-auth-tab="login">账号登录</button>
+        <button type="button" data-auth-tab="register" id="tab-register-btn">工号注册</button>
+      </div>
+      <form id="login-form">
+        <label class="lf">工号<input id="login-user" type="text" placeholder="请输入工号" autocomplete="username" required></label>
+        <label class="lf">密码<input id="login-pass" type="password" placeholder="请输入密码" autocomplete="current-password" required></label>
+        <div id="login-error" class="alert red" hidden></div>
+        <button class="btn" type="submit" style="width:100%;margin-top:6px">登 录</button>
+      </form>
+      <form id="register-form" hidden>
+        <label class="lf" id="reg-role-wrap">身份类型
+          <select id="reg-role" style="width:100%;margin-top:5px">
+            <option value="proj_mgr">项目经理</option>
+            <option value="pm">产品经理</option>
+          </select>
+        </label>
+        <label class="lf" id="reg-code-wrap" hidden>产品经理注册口令<input id="reg-invite-code" type="password" placeholder="请输入内部注册口令" autocomplete="off"></label>
+        <label class="lf">工号<input id="reg-user" type="text" placeholder="如：EMP001" autocomplete="username" required></label>
+        <label class="lf">真实姓名（中文）<input id="reg-name" type="text" placeholder="请输入中文姓名，如：张三" required></label>
+        <label class="lf">设置密码（至少 4 位）<input id="reg-pass" type="password" placeholder="请设置登录密码" autocomplete="new-password" required></label>
+        <label class="lf">确认密码<input id="reg-pass2" type="password" placeholder="请再次输入密码" autocomplete="new-password" required></label>
+        <div id="reg-error" class="alert red" hidden></div>
+        <button class="btn" type="submit" style="width:100%;margin-top:6px">注册并登录</button>
+      </form>
+      <div class="note" style="margin-top:14px;text-align:center;line-height:1.6">提示：账号登录后将保持<b>永久在线</b>，无需重复登录；如需切换账号请点击右上角「退出登录」。</div>
+    </div>
+  </section>
+  <!-- 1. BOM 校核 -->
+  <section id="view-check" class="page">
+    <div class="card">
+      <h2><span class="num">1</span>上传 BOM <span class="hint">拖入后自动识别客户、整机功率与机型，支持 .xlsx / .xlsm</span></h2>
+      <div class="drop" id="bom-drop">
+        <div style="font-size:28px">📎</div>
+        <div class="big">把 BOM Excel 文件拖到这里，或点击选择</div>
+        <div class="sub">底线原则：BOM 物料（含“或”替代料）必须全部落在要求范围内，超出项自动标红提示剔除</div>
+        <input type="file" id="bom-file-input" accept=".xlsx,.xlsm" hidden>
+      </div>
+      <ul class="files" id="bom-files"></ul>
+      <div id="auto-detect-bar" class="alert blue" style="margin-top:12px" hidden></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span>选择客户与项目 <span class="hint">优先级：项目强制指定 &gt; 机型技术协议 &gt; 客户通用白名单</span></h2>
+      <div class="form">
+        <label>客户<span class="req">*</span></label>
+        <div class="ctl"><select id="chk-customer"></select></div>
+        <label>项目<span class="req">*</span></label>
+        <div class="ctl"><select id="chk-project"></select></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="chk-start" type="button" disabled>开始校核</button>
+        <span class="note" id="chk-hint">请先上传 BOM 并选择客户与项目</span>
+      </div>
+    </div>
+
+    <div class="card" id="home-rules-card" hidden>
+      <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span><span class="num">3</span>当前项目生效规则（二次校对） <span class="hint" id="home-rules-sub"></span></span>
+        <span style="display:flex;gap:8px;align-items:center">
+          <button class="btn ghost sm" id="btn-home-edit-rules" type="button" hidden>在线校对 / 编辑规则</button>
+        </span>
+      </h2>
+      <div id="home-rules-body"></div>
+    </div>
+  </section>
+
+  <!-- 2. 校核结果 -->
+  <section id="view-result" class="page">
+    <div id="result-empty" class="card" style="text-align:center;color:var(--muted);padding:36px">请先在「BOM 校核」页上传 BOM 并开始校核。</div>
+    <div id="result-body" hidden></div>
+  </section>
+
+  <!-- 3. 校核历史 -->
+  <section id="view-runhist" class="page">
+    <div class="card">
+      <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span>校核历史台账 <span class="hint" id="runhist-hint">仅展示您本人的 BOM 校核历史与结论，支持查看明细与下载标红报告</span></span>
+        <span style="display:flex;align-items:center;gap:10px">
+          <label class="switch-lbl" id="hist-mine-wrap" data-admin-only hidden><input type="checkbox" id="hist-mine-only"> 仅看我的记录</label>
+          <button class="btn ghost sm" id="btn-refresh-hist" type="button">刷新</button>
+        </span>
+      </h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>时间</th><th>校核人</th><th>客户 / 项目</th><th>BOM 文件</th><th>识别机型</th><th>归档结论</th><th>不合格 / 需确认 / 复核 / 合格</th><th>操作与标红报告</th></tr></thead>
+          <tbody id="runhist-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 需求上传（产品经理/管理员）：先拖入暂存，再绑定信息，最后点底部「解析并发布」 -->
+  <section id="view-req" class="page">
+    <div class="card">
+      <h2><span class="num">1</span>拖拽上传协议 / 器件清单 <span class="hint">支持 PDF / Excel / Word / TXT / JSON；拖入后暂存待绑定，不自动发布</span></h2>
+      <div class="drop" id="req-drop">
+        <div style="font-size:28px">📎</div>
+        <div class="big">把技术协议、器件管控清单或邮件文件直接拖到这里</div>
+        <div class="sub">拖入文件后，请在下方填写归属客户、项目和版本号进行绑定，再点击最下方「解析并发布」生效</div>
+        <input type="file" id="req-file-input" accept=".pdf,.docx,.doc,.xlsx,.xlsm,.txt,.json" hidden>
+      </div>
+      <ul class="files" id="req-files"></ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span>绑定归属信息与版本 <span class="hint">填写完整后点击下方「解析并发布」</span></h2>
+      <div class="form">
+        <label>所属客户<span class="req">*</span></label>
+        <div class="ctl"><select id="req-customer"></select></div>
+        <label>文档类型<span class="req">*</span></label>
+        <div class="ctl">
+          <div class="radios" id="req-type">
+            <div class="radio on" data-val="protocol"><b>机型技术协议（Tier 2）</b><span>单客户支持多份不同平台协议共存</span></div>
+            <div class="radio" data-val="whitelist"><b>客户通用白名单（Tier 1）</b><span>客户级通用底线白名单</span></div>
+            <div class="radio" data-val="override"><b>项目强制指定（Tier 3 最高）</b><span>邮件/变更单强制指定，覆盖协议与白名单</span></div>
+          </div>
+        </div>
+        <label>协议标识</label>
+        <div class="ctl"><input type="text" id="req-ag-key" placeholder="如：CA-DEMO-01（同标识更新版本，不同平台填不同标识）"></div>
+        <label>归属项目<span class="req">*</span></label>
+        <div class="ctl">
+          <input type="text" id="req-project-name" list="req-project-datalist" placeholder="必填：下拉选择已有项目绑定，或输入新项目名自动创建" required>
+          <datalist id="req-project-datalist"></datalist>
+        </div>
+        <label>版本<span class="req">*</span></label>
+        <div class="ctl"><input type="text" id="req-version" placeholder="如：F 版、V2、2026-11 变更单" value="v1"></div>
+        <label>备注</label>
+        <div class="ctl"><input type="text" id="req-note" placeholder="选填：如邮件日期或变更说明"></div>
+        <label>或粘贴邮件正文</label>
+        <div class="ctl" style="width:100%"><textarea id="req-paste" placeholder="若未上传文件，可直接粘贴客户邮件要求正文..."></textarea></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btn-req-publish" type="button">解析并发布</button>
+        <span class="note" id="req-status">点击后将绑定上方文件与归属信息，调用已配置的 LLM API 解析并发布生效</span>
+      </div>
+      <div id="req-result-box" class="alert green" style="margin-top:12px" hidden></div>
+    </div>
+
+    <div class="card" id="req-review-card" hidden>
+      <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span><span class="num">3</span>解析规则二次校对 <span class="hint" id="req-review-sub">请核对 AI 提取的器件类别、允许品牌与型号，可直接修改后保存生效；标「仅参数」的条目表示协议只给了电气参数、未给型号，补填型号后才会参与自动判定</span></span>
+        <span style="display:flex;gap:8px;align-items:center">
+          <button class="btn ghost sm" id="btn-req-add-rule" type="button">+ 新增规则</button>
+          <button class="btn sm" id="btn-req-save-rules" type="button">保存校对结果</button>
+          <button class="btn ghost sm" id="btn-req-go-agr" type="button">前往协议与项目管理</button>
+        </span>
+      </h2>
+      <div id="req-review-body"></div>
+    </div>
+  </section>
+
+  <!-- 5. 协议与项目管理（合并协议与白名单列表 + 规则条目明细[含最新版与校核结果] + 项目与强制指定） -->
+  <section id="view-agr" class="page">
+    <div class="card" style="padding:14px 18px">
+      <div class="filter-bar">
+        <select id="flt-customer"><option value="">全部客户</option></select>
+        <select id="flt-model"><option value="">全部机型 / 协议标识</option></select>
+        <input type="text" id="flt-keyword" placeholder="搜索机型、协议名或项目名..." style="flex:1;min-width:200px">
+        <label class="chk"><input type="checkbox" id="flt-latest-only" checked> 仅看最新版</label>
+        <button class="btn ghost sm" id="btn-flt-reset" type="button">重置</button>
+        <button class="btn sm" id="btn-new-proj" type="button">+ 新增项目</button>
+      </div>
+    </div>
+
+    <div class="agr-wrap" style="margin-top:16px">
+      <div class="card">
+        <h2 style="display:flex;align-items:center;justify-content:space-between">
+          <span>协议与白名单列表</span>
+          <span class="hint" id="agr-count-hint"></span>
+        </h2>
+        <div id="agr-list"></div>
+      </div>
+      <div class="card">
+        <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span>规则条目明细</span>
+            <span id="agr-ver-badge"></span>
+            <select id="agr-ver-select" hidden style="min-width:140px;padding:4px 8px;font-size:12.5px"></select>
+          </span>
+          <span style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn ghost sm" id="btn-edit-agr-rules" type="button" hidden>在线校对 / 编辑规则</button>
+            <button class="btn danger-ghost sm" id="btn-del-agr" type="button" hidden>删除当前协议版本</button>
+          </span>
+        </h2>
+        <div id="agr-check-bar" hidden></div>
+        <div id="agr-rules"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span>项目档案与强制指定（Tier 3） <span class="hint" id="proj-count-hint"></span></span>
+      </h2>
+      <div id="proj-list" class="proj-grid"></div>
+    </div>
+  </section>
+
+  <!-- 7. 客户与权限（含新增客户入库 + 仅管理员可见的账号管理与 DeepSeek API 配置） -->
+  <section id="view-auth" class="page">
+    <div class="card" id="admin-users-card" data-admin-only hidden>
+      <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span>账号与权限管理 <span class="hint">仅系统管理员可见</span></span>
+        <span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label class="switch-lbl" style="background:#f8fafc;padding:5px 10px;border:1px solid var(--line);border-radius:7px">
+            <input type="checkbox" id="chk-allow-reg" checked> 允许项目经理自助注册
+          </label>
+          <span style="display:inline-flex;align-items:center;gap:6px;background:#f8fafc;padding:4px 8px;border:1px solid var(--line);border-radius:7px;font-size:12.5px">
+            <span>产品经理注册口令：</span>
+            <input type="text" id="pm-reg-code-inp" placeholder="留空则关闭口令注册" style="width:130px;min-width:0;padding:3px 7px;font-size:12.5px">
+            <button class="btn ghost sm" id="btn-save-pm-code" type="button" style="padding:3px 8px">保存</button>
+          </span>
+        </span>
+      </h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;background:#f8fafc;padding:12px;border-radius:8px;border:1px solid var(--line)">
+        <input type="text" id="new-u-name" placeholder="工号（如 EMP001）" style="min-width:155px">
+        <input type="text" id="new-u-dname" placeholder="中文姓名（如 张三）" style="min-width:130px">
+        <select id="new-u-role" style="min-width:120px">
+          <option value="proj_mgr">项目经理</option>
+          <option value="pm">产品经理</option>
+          <option value="admin">系统管理员</option>
+        </select>
+        <input type="password" id="new-u-pwd" placeholder="初始密码（至少4位）" style="min-width:155px">
+        <button class="btn sm" id="btn-add-user" type="button">+ 新增账号</button>
+        <button class="btn ghost sm" id="btn-toggle-batch-u" type="button">批量建号</button>
+      </div>
+      <div id="batch-user-box" hidden style="margin-bottom:12px;background:#f8fafc;padding:12px;border-radius:8px;border:1px dashed var(--line)">
+        <div class="note" style="margin-bottom:6px">每行填写「<b>工号,中文姓名</b>」（可选第 3 列填独立密码），一次快速开通多个账号：</div>
+        <textarea id="batch-u-text" placeholder="EMP001,张三&#10;EMP002,李四&#10;EMP003,王五,abc123" style="width:100%;min-height:80px;margin-bottom:8px"></textarea>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="batch-u-role" style="min-width:120px">
+            <option value="proj_mgr">项目经理</option>
+            <option value="pm">产品经理</option>
+          </select>
+          <input type="password" id="batch-u-pwd" placeholder="统一初始密码（至少4位）" style="min-width:180px">
+          <button class="btn sm" id="btn-batch-add-user" type="button">确认批量创建</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>工号 / 账号</th><th>姓名</th><th>角色</th><th>协议 / 校核数</th><th>状态</th><th style="width:210px">操作</th></tr></thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="admin-deepseek-card" data-admin-only hidden>
+      <h2>OpenAI 兼容 LLM API 接口配置 <span class="hint">仅系统管理员可见</span></h2>
+      <div class="form">
+        <label>API Base URL<span class="req">*</span></label>
+        <div class="ctl"><input type="text" id="set-url" placeholder="例如：https://api.deepseek.com/v1 或 http://localhost:8000/v1" style="min-width:360px"></div>
+        <label>API Key（密钥）</label>
+        <div class="ctl"><input type="password" id="set-key" placeholder="sk-...（若本地免鉴权可留空）" style="min-width:360px"></div>
+        <label>模型名称<span class="req">*</span></label>
+        <div class="ctl"><input type="text" id="set-model" value="deepseek-chat" placeholder="如：DeepSeek-V3 / deepseek-chat"></div>
+      </div>
+      <div class="actions">
+        <button class="btn sm" id="btn-save-cfg" type="button">保存接口配置</button>
+        <button class="btn ghost sm" id="btn-test-cfg" type="button">测试连通性</button>
+        <span class="note" id="cfg-test-msg"></span>
+      </div>
+    </div>
+
+    <div class="card" id="catalog-manage-card">
+      <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span>物料主数据库（编码 / 厂家 / 型号热更新） <span class="hint" id="cat-stats-hint">加载中...</span></span>
+        <span style="display:flex;gap:8px;align-items:center">
+          <a class="btn ghost sm" href="/api/material_catalog/export" download>导出当前物料库 CSV</a>
+        </span>
+      </h2>
+      <div class="drop" id="cat-drop" style="padding:18px;margin-bottom:12px">
+        <div class="big" style="font-size:14px">把包含「物料编码、厂家、厂家型号」的 Excel (.xlsx/.xlsm) 或 CSV 拖到这里，或点击选择</div>
+        <div class="sub">自动识别中英文表头并热更新内存索引，<b>无需重启服务、无需找 IT 重新部署</b>（更新前自动备份旧库）；也支持外部系统直调接口 <span class="code">POST /api/material_catalog/import</span></div>
+        <input type="file" id="cat-file-input" accept=".xlsx,.xlsm,.csv" hidden>
+      </div>
+      <ul class="files" id="cat-files"></ul>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 14px">
+        <select id="cat-import-mode" style="min-width:250px">
+          <option value="merge">增量合并更新（推荐：保留老数据，新增/覆盖变更项）</option>
+          <option value="replace">全量覆盖替换（用新表整体替换物料库）</option>
+        </select>
+        <button class="btn sm" id="btn-cat-import" type="button" disabled>立即上传并热更新</button>
+        <span class="note" id="cat-import-msg"></span>
+      </div>
+      <div id="cat-import-res" class="alert green" hidden></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+        <input type="text" id="cat-search-q" placeholder="搜索物料库验证是否生效：输入编码、厂家或型号（如 10010001 / 施耐德 / MVS40）" style="flex:1;min-width:240px">
+        <button class="btn ghost sm" id="btn-cat-search" type="button">查询物料库</button>
+      </div>
+      <div class="table-scroll" style="max-height:300px">
+        <table>
+          <thead><tr><th>分类</th><th>物料编码</th><th>厂家</th><th>厂家型号</th><th>物料描述</th></tr></thead>
+          <tbody id="cat-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>客户词表管理 <span class="hint" id="cust-card-hint">仅系统管理员可新增、修改与删除客户，BOM 自动识别立即同步</span></h2>
+      <div data-admin-only hidden style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;background:#f8fafc;padding:12px;border-radius:8px;border:1px solid var(--line)">
+        <input type="text" id="new-cust-name" placeholder="新增客户名称（如：客户C）" style="min-width:180px">
+        <input type="text" id="new-cust-code" placeholder="客户代码（如：CC）" style="min-width:160px">
+        <button class="btn sm" id="btn-add-cust" type="button">+ 新增客户并入库</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>客户名称</th><th>BOM 识别代码</th><th>状态</th><th data-admin-only hidden style="width:160px">操作</th></tr></thead>
+          <tbody id="cust-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 编辑账号弹窗（仅管理员） -->
+<div id="user-edit-modal" class="modal-mask" hidden>
+  <div class="modal-card">
+    <h2 id="user-edit-title" style="margin-bottom:12px">编辑账号</h2>
+    <form id="user-edit-form">
+      <input type="hidden" id="edit-u-username">
+      <label class="lf">姓名<input id="edit-u-dname" type="text" required></label>
+      <label class="lf">角色权限
+        <select id="edit-u-role">
+          <option value="proj_mgr">项目经理（仅查看与下载本人 BOM）</option>
+          <option value="pm">产品经理（管理本人上传协议及匹配校核结果，不可下载 BOM）</option>
+          <option value="admin">系统管理员（全权限）</option>
+        </select>
+      </label>
+      <label class="lf">重置密码（留空则不修改）<input id="edit-u-pwd" type="password" placeholder="如需重置，输入至少 4 位新密码" autocomplete="new-password"></label>
+      <label class="switch-lbl" style="margin:4px 0 8px"><input type="checkbox" id="edit-u-active" checked> 账号启用状态</label>
+      <div class="actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn ghost sm" id="user-edit-cancel" type="button">取消</button>
+        <button class="btn sm" type="submit">保存修改</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 编辑客户弹窗 -->
+<div id="cust-modal" class="modal-mask" hidden>
+  <div class="modal-card">
+    <h2 style="margin-bottom:12px">编辑客户信息</h2>
+    <form id="cust-edit-form">
+      <input type="hidden" id="edit-cust-id">
+      <label class="lf">客户名称<input id="edit-cust-name" type="text" placeholder="如：客户A" required></label>
+      <label class="lf">BOM 识别代码（2~8位大写字母/数字）<input id="edit-cust-code" type="text" placeholder="如：CA" required></label>
+      <div class="actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn ghost sm" id="cust-modal-cancel" type="button">取消</button>
+        <button class="btn sm" type="submit">保存修改</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 新增/编辑项目弹窗 -->
+<div id="proj-modal" class="modal-mask" hidden>
+  <div class="modal-card wide">
+    <h2 id="proj-modal-title" style="margin-bottom:12px">编辑项目</h2>
+    <form id="proj-edit-form">
+      <input type="hidden" id="edit-proj-id">
+      <label class="lf">所属客户<select id="edit-proj-cust" required></select></label>
+      <label class="lf">项目名称<input id="edit-proj-name" type="text" placeholder="如：客户A PLAT-A1 示例项目" required></label>
+      <label class="lf">指定机型（选填，留空则按 BOM 自动识别）<input id="edit-proj-machine" type="text" placeholder="如：PLAT-A1、PLAT-A2"></label>
+      <div class="lf">
+        绑定生效协议（不勾选则默认使用该客户全部生效协议）
+        <div id="edit-proj-agrs" class="agr-checks"></div>
+      </div>
+      <label class="lf">备注<textarea id="edit-proj-notes" placeholder="选填：项目说明"></textarea></label>
+      <div class="actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn ghost sm" id="proj-modal-cancel" type="button">取消</button>
+        <button class="btn sm" type="submit">保存项目</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 项目强制指定明细弹窗 -->
+<div id="ov-modal" class="modal-mask" hidden>
+  <div class="modal-card wide">
+    <h2 id="ov-modal-title" style="margin-bottom:10px">项目强制指定（Tier 3）</h2>
+    <div id="ov-modal-list"></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn ghost sm" id="ov-modal-close" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 规则二次校对 / 在线编辑弹窗 -->
+<div id="rule-edit-modal" class="modal-mask" hidden>
+  <div class="modal-card xl">
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <span id="rule-edit-title">规则二次校对</span>
+      <button class="btn ghost sm" id="btn-modal-add-rule" type="button">+ 新增规则</button>
+    </h2>
+    <p class="note" style="margin:0 0 10px">多个型号或品牌请用“/”或逗号分隔；若仅限定厂家不限型号，允许型号留空即可。</p>
+    <div id="rule-edit-table-wrap" class="table-scroll" style="max-height:55vh"></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn ghost sm" id="rule-edit-cancel" type="button">取消</button>
+      <button class="btn sm" id="rule-edit-save" type="button">保存校对结果</button>
+    </div>
+  </div>
+</div>
+
+<!-- 校核结果详情弹窗（供产品经理在规则明细页直接查看校核结果，无需进入BOM校核页） -->
+<div id="check-detail-modal" class="modal-mask" hidden>
+  <div class="modal-card xxl">
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <span id="chk-detail-title">BOM 校核结果详情</span>
+      <button class="btn ghost sm" id="chk-detail-close" type="button">关闭</button>
+    </h2>
+    <div id="chk-detail-body"></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+let ST = { user: null, allowProjMgrRegister: true, pmRegisterEnabled: true, users: [], historyItems: [], customers: [], agreements: [], allAgreements: [], projects: [], bomFile: null, bomB64: null, reqFile: null, reqB64: null, reqType: 'protocol', lastResult: null, filter: 'ALL', modalResult: null, modalFilter: 'ALL', curAgrId: null };
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg, type = 'ok') {
+  const d = document.createElement('div'); d.className = 'toast ' + type; d.textContent = msg;
+  $('#toasts').appendChild(d); setTimeout(() => d.remove(), 3200);
+}
+async function api(url, opts = {}) {
+  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+  return data;
+}
+function fileToB64(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+}
+
+// 角色权限：项目经理(proj_mgr)与管理员(admin)可见 BOM 校核；产品经理(pm)与管理员可见协议管理；未登录仅展示登录引导
+function canCheck() { return !!ST.user && (ST.user.role === 'proj_mgr' || ST.user.role === 'admin'); }
+function canManage() { return !!ST.user && (ST.user.role === 'pm' || ST.user.role === 'admin'); }
+function isAdmin() { return !!ST.user && ST.user.role === 'admin'; }
+
+function syncRegisterRoleUI() {
+  const sel = $('#reg-role');
+  if (!sel) return;
+  const canProj = ST.allowProjMgrRegister;
+  const canPm = ST.pmRegisterEnabled;
+  const optProj = sel.querySelector('option[value="proj_mgr"]');
+  const optPm = sel.querySelector('option[value="pm"]');
+  if (optProj) optProj.hidden = !canProj;
+  if (optPm) optPm.hidden = !canPm;
+  if (!canProj && canPm) sel.value = 'pm';
+  else if (canProj && !canPm) sel.value = 'proj_mgr';
+  $('#reg-role-wrap').hidden = !(canProj && canPm);
+  $('#reg-code-wrap').hidden = (sel.value !== 'pm');
+}
+
+function applyAuth() {
+  $('#who').hidden = !ST.user;
+  $('#who').textContent = ST.user ? `当前：${ST.user.display_name}（${ST.user.role_label || ST.user.role}）` : '';
+  $('#pwd-open-btn').hidden = !ST.user;
+  $('#logout-btn').hidden = !ST.user;
+  const canAnyReg = ST.allowProjMgrRegister || ST.pmRegisterEnabled;
+  $('#tab-register-btn').hidden = !canAnyReg;
+  if (!canAnyReg) switchAuthTab('login');
+  syncRegisterRoleUI();
+  $$('[data-check-only]').forEach(el => { el.hidden = !canCheck(); });
+  $$('[data-manage-only]').forEach(el => { el.hidden = !canManage(); });
+  $$('[data-admin-only]').forEach(el => { el.hidden = !isAdmin(); });
+  const rh = $('#runhist-hint');
+  if (rh) rh.textContent = isAdmin() ? '系统管理员可查看全部人员的校核记录并下载标红报告' : '仅展示您本人的 BOM 校核历史与结论，支持查看明细与下载标红报告';
+  const ch = $('#cust-card-hint');
+  if (ch) ch.textContent = isAdmin() ? '仅系统管理员可新增、修改与删除客户，BOM 自动识别立即同步' : '系统客户词表（如需新增客户请联系系统管理员）';
+}
+
+function defaultViewForUser() {
+  if (!ST.user) return 'guest';
+  if (ST.user.role === 'pm') return 'req';
+  return 'check';
+}
+
+function showView(v) {
+  if (!ST.user) {
+    v = 'guest';
+  } else {
+    if ((v === 'check' || v === 'result' || v === 'runhist') && !canCheck()) v = 'req';
+    if ((v === 'req' || v === 'agr' || v === 'auth') && !canManage()) v = 'check';
+    if (v === 'guest') v = defaultViewForUser();
+  }
+  if (v === 'proj') v = 'agr';
+  $$('.page').forEach(p => p.classList.remove('on'));
+  const sec = document.getElementById('view-' + v);
+  if (sec) sec.classList.add('on');
+  $$('#app-nav button[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  if (v === 'runhist') loadHistory();
+  if (v === 'agr') loadAgreements();
+  if (v === 'auth') { renderCustomers(); loadMaterialCatalog(); if (isAdmin()) { loadSettings(); loadUsers(); } }
+}
+
+async function loadBootstrap() {
+  const b = await api('/api/bootstrap');
+  ST.user = b.user;
+  ST.allowProjMgrRegister = b.allow_proj_mgr_register !== false;
+  ST.pmRegisterEnabled = b.pm_register_enabled !== false;
+  ST.customers = b.customers; ST.agreements = b.agreements; ST.projects = b.projects;
+  applyAuth();
+  const cOpts = '<option value="">请选择客户</option>' + ST.customers.map(c => `<option value="${c.id}">${esc(c.name)}（${esc(c.code)}）</option>`).join('');
+  const prevChkC = $('#chk-customer').value;
+  const prevReqC = $('#req-customer').value;
+  $('#chk-customer').innerHTML = cOpts;
+  $('#req-customer').innerHTML = cOpts;
+  if (prevChkC) $('#chk-customer').value = prevChkC;
+  if (prevReqC) $('#req-customer').value = prevReqC;
+  updateProjSelect();
+  updateReqProjDatalist();
+  renderCustomers();
+}
+
+function updateReqProjDatalist() {
+  const cid = Number($('#req-customer').value || 0);
+  const ps = cid ? ST.projects.filter(p => p.customer_id === cid) : ST.projects;
+  $('#req-project-datalist').innerHTML = ps.map(p => `<option value="${esc(p.name)}"></option>`).join('');
+}
+
+function updateProjSelect(preferPid) {
+  const cid = Number($('#chk-customer').value || 0);
+  const ps = ST.projects.filter(p => p.customer_id === cid);
+  $('#chk-project').innerHTML = '<option value="">请选择项目</option>' + ps.map(p => `<option value="${p.id}">${esc(p.name)}${p.override_count ? ` [含${p.override_count}条强制指定]` : ''}</option>`).join('');
+  if (preferPid) $('#chk-project').value = String(preferPid);
+  updateChkGate();
+  loadHomeProjectRules();
+}
+function updateChkGate() {
+  const ready = !!(ST.bomB64 && $('#chk-customer').value && $('#chk-project').value);
+  $('#chk-start').disabled = !ready;
+  const hint = $('#chk-hint');
+  if (!hint) return;
+  if (!ready) { hint.textContent = '请先上传 BOM 并选择客户与项目'; return; }
+  const d = ST.homeProjData || {};
+  const agCount = (d.agreements || []).length;
+  const ovCount = (d.overrides || []).length;
+  hint.textContent = agCount
+    ? `已就绪：本客户/项目共 ${agCount} 份协议/白名单、${ovCount} 条项目强制指定生效，可开始校核`
+    : (ovCount
+        ? `已就绪：该客户暂未发布协议/白名单，本次仅按 ${ovCount} 条项目强制指定校核（结论会标注范围不完整）`
+        : '已就绪，可开始校核');
+}
+
+async function loadHomeProjectRules() {
+  const pid = Number($('#chk-project').value || 0);
+  const card = $('#home-rules-card');
+  if (!pid) {
+    card.hidden = true;
+    ST.homeProjData = null;
+    updateChkGate();
+    return;
+  }
+  try {
+    const data = await api(`/api/projects/${pid}/effective_rules`);
+    ST.homeProjData = data;
+    updateChkGate();
+    const rules = data.effective_rules || [];
+    const ags = data.agreements || [];
+    card.hidden = false;
+    $('#home-rules-sub').textContent = `共 ${rules.length} 条生效规则（绑定 ${ags.length} 份协议/白名单，${(data.overrides || []).length} 条强制指定）`;
+    const editBtn = $('#btn-home-edit-rules');
+    editBtn.hidden = !(canManage() && ags.length > 0);
+    if (!rules.length) {
+      $('#home-rules-body').innerHTML = '<p class="note">该项目暂无已发布的生效规则，请在「需求上传」中上传协议或白名单。</p>';
+      return;
+    }
+    $('#home-rules-body').innerHTML = `<div class="table-scroll" style="max-height:42vh"><table>
+      <thead><tr><th style="width:48px">#</th><th>器件描述</th><th>允许厂家</th><th>允许型号</th><th>需甲方同意</th><th>规则来源</th></tr></thead>
+      <tbody>${rules.map((r, i) => `<tr>
+        <td class="note">${i + 1}</td>
+        <td><b>${esc(r.category)}</b></td>
+        <td>${(r.allowed_brands || []).length ? esc(r.allowed_brands.join(' / ')) : '<span class="note">—</span>'}</td>
+        <td>${(r.allowed_models || []).length ? r.allowed_models.map(m => `<span class="code">${esc(m)}</span>`).join(' / ') : '<span class="note">（仅限厂家）</span>'}</td>
+        <td>${(r.conditional_brands || []).length ? `<span class="pill amber">${esc(r.conditional_brands.join(' / '))}</span>` : '—'}</td>
+        <td><span class="pill ${r.priority_tier === 3 ? 'purple' : 'blue'}">${esc(r.priority_label)}</span> <span class="note">${esc(r.source_name)}${r.source_clause ? ' · ' + esc(r.source_clause) : ''}</span></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  } catch (e) {
+    card.hidden = true;
+  }
+}
+
+$('#btn-home-edit-rules').onclick = () => {
+  const ags = (ST.homeProjData && ST.homeProjData.agreements) || [];
+  if (!ags.length) return;
+  openRuleEditorModal(ags[0], async () => { await loadBootstrap(); await loadHomeProjectRules(); });
+};
+
+// BOM upload + auto-detect
+const bomDrop = $('#bom-drop');
+bomDrop.onclick = () => $('#bom-file-input').click();
+bomDrop.ondragover = e => { e.preventDefault(); bomDrop.classList.add('over'); };
+bomDrop.ondragleave = () => bomDrop.classList.remove('over');
+bomDrop.ondrop = e => { e.preventDefault(); bomDrop.classList.remove('over'); if (e.dataTransfer.files[0]) handleBom(e.dataTransfer.files[0]); };
+$('#bom-file-input').onchange = e => { if (e.target.files[0]) handleBom(e.target.files[0]); };
+
+async function handleBom(file) {
+  ST.bomFile = file.name;
+  ST.bomB64 = await fileToB64(file);
+  $('#bom-files').innerHTML = `<li><b>${esc(file.name)}</b><span class="x" id="clr-bom">✕</span></li>`;
+  $('#clr-bom').onclick = () => { ST.bomFile = null; ST.bomB64 = null; $('#bom-files').innerHTML = ''; $('#auto-detect-bar').hidden = true; updateChkGate(); };
+  try {
+    const prev = await api('/api/bom/preview', { method: 'POST', body: JSON.stringify({ filename: file.name, content_base64: ST.bomB64 }) });
+    $('#auto-detect-bar').hidden = false;
+    $('#auto-detect-bar').innerHTML = `<b>自动识别：</b>整机 <b>${esc(prev.root_part_no)}</b>（${esc(prev.root_model)}） · 客户：<b>${prev.matched_customer ? esc(prev.matched_customer.name) : '未识别'}</b> · ${esc(prev.machine_reason)}`;
+    if (prev.matched_customer) { $('#chk-customer').value = String(prev.matched_customer.id); updateProjSelect(prev.recommended_project_id); }
+  } catch (e) { toast('读取 BOM 失败：' + e.message, 'error'); }
+  updateChkGate();
+}
+
+$('#chk-customer').onchange = () => updateProjSelect();
+$('#chk-project').onchange = () => { updateChkGate(); loadHomeProjectRules(); };
+$('#chk-start').onclick = async () => {
+  const btn = $('#chk-start'); btn.disabled = true; btn.textContent = '校核中...';
+  try {
+    ST.lastResult = await api('/api/bom/check', {
+      method: 'POST',
+      body: JSON.stringify({ filename: ST.bomFile, content_base64: ST.bomB64, customer_id: Number($('#chk-customer').value), project_id: Number($('#chk-project').value) })
+    });
+    ST.filter = 'ALL';
+    renderResult();
+    showView('result');
+    toast('校核完成');
+  } catch (e) { toast(e.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = '开始校核'; }
+};
+
+// 影子模式：协议"仅电气参数"规则 vs BOM 实际参数的比对结果（只展示，不参与归档判定）
+const PARAM_STATUS_PILL = { MATCH: 'green', MISMATCH: 'red', PARTIAL: 'amber', UNVERIFIABLE: 'gray', NO_DEVICE: 'gray', NO_SPEC: 'gray' };
+function renderParamCheckHtml(r) {
+  const p = r.param_check;
+  const items = (p && p.items) || [];
+  if (!items.length) return '';
+  const s = p.summary || {};
+  const rows = [];
+  for (const it of items) {
+    const cands = (it.candidates && it.candidates.length) ? it.candidates : [null];
+    const span = cands.length;
+    cands.forEach((c, k) => {
+      const left = (k === 0)
+        ? `<td rowspan="${span}"><b>${esc(it.category)}</b>${it.source_clause ? `<div class="note">${esc(it.source_clause)}</div>` : ''}</td>
+           <td rowspan="${span}"><span class="code">${esc(it.spec_params)}</span></td>
+           <td rowspan="${span}">${it.qty_spec ? esc(it.qty_spec) : '<span class="note">—</span>'}</td>`
+        : '';
+      const pill = PARAM_STATUS_PILL[it.status] || 'gray';
+      const verdict = (k === 0)
+        ? `<span class="pill ${pill}">${esc(it.status_label)}</span><div class="note" style="margin-top:4px">${esc(it.reason)}</div>`
+        : `<span class="pill ${PARAM_STATUS_PILL[c.status] || 'gray'}">${esc(c.status_label)}</span><div class="note" style="margin-top:4px">${esc(c.reason || '')}</div>`;
+      rows.push(`<tr>
+        ${left}
+        <td>${c && c.row != null ? `<b>第 ${c.row} 行</b>` : '<span class="note">—</span>'}</td>
+        <td>${c && c.desc ? esc(c.desc) : '<span class="note">—</span>'}</td>
+        <td>${c && c.model ? `<span class="code">${esc(c.model)}</span>` : '<span class="note">—</span>'}</td>
+        <td>${verdict}</td>
+      </tr>`);
+    });
+  }
+  const stat = [
+    ['参数一致', s.MATCH || 0, 'green'],
+    ['参数不符', s.MISMATCH || 0, 'red'],
+    ['部分一致', s.PARTIAL || 0, 'amber'],
+    ['BOM未标参数', s.UNVERIFIABLE || 0, 'gray'],
+    ['BOM未找到器件', s.NO_DEVICE || 0, 'gray'],
+  ].map(([l, n, c]) => `<span class="pill ${c}" style="margin-right:6px">${l} ${n}</span>`).join('');
+  return `
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h3 style="margin:0;font-size:15px">参数比对（影子模式 · 仅供参考，不影响归档结论）</h3>
+        <div>${stat}</div>
+      </div>
+      <p class="note" style="margin:8px 0 12px">
+        以下器件在协议里<b>只规定了电气参数、没指定品牌型号</b>，系统已按最相近的 BOM 物料逐项比对电压/电流/功率/容量等数值，供人工核对。
+        当前版本这些结果<b>不参与归档判定</b>（不影响上面的合格/不合格结论）。
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>器件（协议叫法）</th><th>协议要求参数</th><th>协议数量</th>
+            <th>BOM行号</th><th>BOM 物料描述</th><th>BOM 厂家型号</th><th>参数比对结果</th>
+          </tr></thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function buildCheckResultHtml(r, filterVal, fltBoxId) {
+  const c = r.counts || {};
+  const cExempt = c.EXEMPT || 0;
+  const cUnmatched = c.UNMATCHED || 0;
+  const findings = r.findings || [];
+  const list = filterVal === 'ALL' ? findings : findings.filter(f => f.verdict === filterVal);
+  const seqOf = new Map(findings.map((f, idx) => [f, idx + 1]));
+
+  const rowsHtml = [];
+  for (let i = 0; i < list.length; ) {
+    const f0 = list[i];
+    const rKey = `${f0.rule_index || 0}::${f0.req_category || f0.category}`;
+    let j = i + 1;
+    while (j < list.length && `${list[j].rule_index || 0}::${list[j].req_category || list[j].category}` === rKey) j++;
+    const span = j - i;
+    const reqCat = f0.req_category || f0.category || '';
+    const reqBrands = (f0.req_brands && f0.req_brands.length) ? esc(f0.req_brands.join(' / ')) : '<span class="note">—</span>';
+    const reqModels = (f0.req_models && f0.req_models.length)
+      ? f0.req_models.map(m => `<span class="code">${esc(m)}</span>`).join(' / ')
+      : '<span class="note">（仅限厂家）</span>';
+
+    for (let k = i; k < j; k++) {
+      const f = list[k];
+      const rowCls = f.verdict === 'FAIL_REMOVE' ? 'row-red'
+        : (f.verdict === 'PASS_COND' || f.verdict === 'REVIEW') ? 'row-amber'
+        : (f.verdict === 'EXEMPT' || f.verdict === 'UNMATCHED') ? 'row-gray' : '';
+      const pillCls = f.verdict === 'FAIL_REMOVE' ? 'red'
+        : f.verdict === 'PASS' ? 'green'
+        : (f.verdict === 'PASS_COND' || f.verdict === 'REVIEW') ? 'amber' : 'gray';
+      const leftCells = (k === i)
+        ? `<td class="req-col" rowspan="${span}"><b>${esc(reqCat)}</b></td>
+           <td class="req-col" rowspan="${span}">${reqBrands}</td>
+           <td class="req-col req-col-end" rowspan="${span}">${reqModels}</td>`
+        : '';
+      rowsHtml.push(`<tr class="${rowCls}">
+        <td class="seq">${seqOf.get(f) || (k + 1)}</td>
+        ${leftCells}
+        <td><span class="pill ${pillCls}">${esc(f.verdict_label)}</span></td>
+        <td>${f.row != null ? `<b>第 ${f.row} 行</b>` : '<span class="note">—</span>'}</td>
+        <td>${f.part_no ? `<span class="code">${esc(f.part_no)}</span>` : '<span class="note">—</span>'}</td>
+        <td>${f.bom_model ? `<span class="code">${esc(f.bom_model)}</span>` : '<span class="note">—</span>'}</td>
+        <td style="${f.verdict === 'FAIL_REMOVE' ? 'color:var(--red);font-weight:600' : (f.verdict === 'REVIEW' ? 'color:var(--amber);font-weight:600' : '')}">${esc(f.message)}</td>
+        <td><span class="pill ${f.priority_tier === 3 ? 'purple' : 'blue'}">${esc(f.source_label)}</span></td>
+      </tr>`);
+    }
+    i = j;
+  }
+
+  return `
+    ${(r.scope_warnings || []).map(w => `<div class="alert amber" style="margin-bottom:12px">⚠ ${esc(w)}</div>`).join('')}
+    <div class="verdict ${r.can_archive ? 'v-green' : ''}">
+      <div class="dot">${r.can_archive ? '✓' : '!'}</div>
+      <div class="vbox">
+        <div class="txt">${r.can_archive ? '可归档：未发现超协议/强制指定物料' : esc(r.archive_block_reason || `不可归档：发现 ${c.FAIL_REMOVE || 0} 项不合格物料，必须剔除`)}</div>
+        <div class="sub">${esc(r.bom_filename || '')} ｜ ${esc(r.customer_name || '')} / ${esc(r.project_name || '')}${r.created_by_name ? ' ｜ 校核人：' + esc(r.created_by_name) : ''}${r.machine_reason ? ' ｜ ' + esc(r.machine_reason) : ''}${r.created_at ? ' ｜ ' + esc(r.created_at) : ''}</div>
+      </div>
+      ${(r.can_download !== false && r.report_url) ? `<a class="btn ghost sm" href="${r.report_url}" download>导出标红 Excel</a>` : '<span class="pill gray" title="非系统管理员与对应项目经理本人不可下载 BOM">仅在线查看 · 不可下载</span>'}
+    </div>
+    <div class="counts">
+      <div class="count f-red"><div class="n">${c.FAIL_REMOVE || 0}</div><div class="l">不合格（需剔除）</div></div>
+      <div class="count f-amber"><div class="n">${c.PASS_COND || 0}</div><div class="l">需甲方确认</div></div>
+      <div class="count f-amber"><div class="n">${c.REVIEW || 0}</div><div class="l">需人工复核</div></div>
+      <div class="count f-green"><div class="n">${c.PASS || 0}</div><div class="l">合格</div></div>
+      <div class="count"><div class="n" style="color:var(--gray)">${cExempt}</div><div class="l">不做校验</div></div>
+      <div class="count"><div class="n" style="color:var(--gray)">${cUnmatched}</div><div class="l">未检出</div></div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="filters" id="${fltBoxId}">
+        <button data-f="ALL" class="${filterVal === 'ALL' ? 'on' : ''}">全部 (${c.TOTAL || findings.length})</button>
+        <button data-f="FAIL_REMOVE" class="${filterVal === 'FAIL_REMOVE' ? 'on' : ''}">不合格/需剔除 (${c.FAIL_REMOVE || 0})</button>
+        <button data-f="PASS_COND" class="${filterVal === 'PASS_COND' ? 'on' : ''}">需甲方确认 (${c.PASS_COND || 0})</button>
+        <button data-f="REVIEW" class="${filterVal === 'REVIEW' ? 'on' : ''}">需人工复核 (${c.REVIEW || 0})</button>
+        <button data-f="PASS" class="${filterVal === 'PASS' ? 'on' : ''}">合格 (${c.PASS || 0})</button>
+        ${cExempt ? `<button data-f="EXEMPT" class="${filterVal === 'EXEMPT' ? 'on' : ''}">不做校验 (${cExempt})</button>` : ''}
+        ${cUnmatched ? `<button data-f="UNMATCHED" class="${filterVal === 'UNMATCHED' ? 'on' : ''}">未检出 (${cUnmatched})</button>` : ''}
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2" class="th-seq">序号</th>
+              <th colspan="3" class="th-grp-req">协议/项目要求</th>
+              <th colspan="6" class="th-grp-bom">BOM 校核结果（与协议规则一一对应）</th>
+            </tr>
+            <tr>
+              <th>器件描述</th><th>厂家</th><th class="req-col-end">型号</th>
+              <th>结论</th><th>BOM行号</th><th>物料编码</th><th>BOM 厂家型号</th><th>需剔除/说明</th><th>判定依据</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml.join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted)">无匹配项</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+    ${renderParamCheckHtml(r)}`;
+}
+
+function renderResult() {
+  const r = ST.lastResult;
+  $('#result-empty').hidden = !!r; $('#result-body').hidden = !r;
+  if (!r) return;
+  $('#result-body').innerHTML = buildCheckResultHtml(r, ST.filter, 'res-flts');
+  $$('#res-flts button').forEach(b => b.onclick = () => { ST.filter = b.dataset.f; renderResult(); });
+}
+
+function renderCheckDetailModal() {
+  const r = ST.modalResult;
+  if (!r) return;
+  $('#chk-detail-title').textContent = `BOM 校核结果详情 — ${r.bom_filename || ''}`;
+  $('#chk-detail-body').innerHTML = buildCheckResultHtml(r, ST.modalFilter, 'modal-res-flts');
+  $$('#modal-res-flts button').forEach(b => b.onclick = () => { ST.modalFilter = b.dataset.f; renderCheckDetailModal(); });
+}
+async function openCheckDetailModal(historyId) {
+  $('#chk-detail-body').innerHTML = '<p class="note" style="padding:20px;text-align:center">正在加载校核结果明细...</p>';
+  $('#check-detail-modal').hidden = false;
+  try {
+    ST.modalResult = await api(`/api/history/${historyId}`);
+    ST.modalFilter = 'ALL';
+    renderCheckDetailModal();
+  } catch (e) {
+    $('#chk-detail-body').innerHTML = `<div class="alert red">加载失败：${esc(e.message)}</div>`;
+  }
+}
+$('#chk-detail-close').onclick = () => { $('#check-detail-modal').hidden = true; };
+
+// 规则二次校对可编辑表格通用渲染与取值（已去掉适用机型可见列；允许型号用“ ; ”或带空格的“ / ”分隔，不误拆型号内部斜杠）
+// rule_type: brand_model=品牌/型号判定规则；param_only=协议只给电气参数（不参与 BOM 判定，需补型号）
+const ruleTypeOf = r => r.rule_type || (((r.allowed_models || []).length || (r.allowed_brands || []).length || (r.conditional_brands || []).length) ? 'brand_model' : ((r.spec_params || r.qty) ? 'param_only' : 'brand_model'));
+function renderEditableRulesTable(container, rules) {
+  const rows = (rules && rules.length) ? rules : [{ category: '', allowed_brands: [], allowed_models: [], conditional_brands: [], applies_models: [], source_clause: '', spec_params: '', qty: '', rule_type: 'brand_model' }];
+  container.innerHTML = `<table>
+    <thead><tr><th style="width:150px">器件描述/类别</th><th style="width:170px">允许厂家（/分隔）</th><th>允许型号（用分号“；”或“ / ”分隔，留空表示仅限厂家）</th><th style="width:200px">协议电气参数（仅参考）</th><th style="width:120px">需甲方同意</th><th style="width:130px">来源条款</th><th style="width:58px">操作</th></tr></thead>
+    <tbody>${rows.map(r => { const rt = ruleTypeOf(r); return `<tr>
+      <td><input class="rule-edit-inp" data-f="category" value="${esc(r.category || '')}"><input type="hidden" data-f="rule_type" value="${esc(rt)}">${rt === 'param_only' ? '<div style="margin-top:4px"><span class="pill amber">仅参数</span> <span class="note">未指定品牌/型号</span></div>' : ''}</td>
+      <td><input class="rule-edit-inp" data-f="allowed_brands" value="${esc((r.allowed_brands || []).join(' / '))}"></td>
+      <td><input class="rule-edit-inp" data-f="allowed_models" value="${esc((r.allowed_models || []).join(' ; '))}" placeholder="${rt === 'param_only' ? '补填允许型号后此条转为正式判定规则' : ''}"></td>
+      <td><input class="rule-edit-inp" data-f="spec_params" value="${esc(r.spec_params || '')}" placeholder="如 1140VAC/6300A/3P"><input type="hidden" data-f="qty" value="${esc(r.qty || '')}"></td>
+      <td><input class="rule-edit-inp" data-f="conditional_brands" value="${esc((r.conditional_brands || []).join(' / '))}"></td>
+      <td><input class="rule-edit-inp" data-f="source_clause" value="${esc(r.source_clause || '')}"><input type="hidden" data-f="applies_models" value="${esc((r.applies_models || []).join(','))}"></td>
+      <td><button class="btn danger-ghost sm" type="button" data-del-rule-row>删</button></td>
+    </tr>`; }).join('')}</tbody>
+  </table>`;
+  container.querySelectorAll('[data-del-rule-row]').forEach(btn => btn.onclick = () => btn.closest('tr').remove());
+}
+function appendEditableRuleRow(container) {
+  const tbody = container.querySelector('tbody');
+  if (!tbody) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input class="rule-edit-inp" data-f="category" placeholder="如 主断路器"><input type="hidden" data-f="rule_type" value="brand_model"></td>
+    <td><input class="rule-edit-inp" data-f="allowed_brands" placeholder="如 施耐德 / 良信"></td>
+    <td><input class="rule-edit-inp" data-f="allowed_models" placeholder="多个型号用分号分隔，留空仅限厂家"></td>
+    <td><input class="rule-edit-inp" data-f="spec_params" placeholder="如 1140VAC/6300A/3P"><input type="hidden" data-f="qty" value=""></td>
+    <td><input class="rule-edit-inp" data-f="conditional_brands"></td>
+    <td><input class="rule-edit-inp" data-f="source_clause" placeholder="人工补充"><input type="hidden" data-f="applies_models" value=""></td>
+    <td><button class="btn danger-ghost sm" type="button" data-del-rule-row>删</button></td>`;
+  tr.querySelector('[data-del-rule-row]').onclick = () => tr.remove();
+  tbody.appendChild(tr);
+}
+function collectEditableRules(container) {
+  const splitB = s => String(s || '').split(/[\/,，;；、\n]+/).map(x => x.trim()).filter(Boolean);
+  const splitM = s => String(s || '').split(/(?:\s+\/\s+|[;；、\n]+)/).map(x => x.trim()).filter(Boolean);
+  return Array.from(container.querySelectorAll('tbody tr')).map(tr => {
+    const get = f => (tr.querySelector(`[data-f="${f}"]`) || {}).value || '';
+    const brands = splitB(get('allowed_brands'));
+    const models = splitM(get('allowed_models'));
+    const conds = splitB(get('conditional_brands'));
+    const params = get('spec_params').trim();
+    // 有品牌/型号即按正式判定规则保存；只有参数则保持「仅参数」状态（不参与自动判定）
+    const rule_type = (brands.length || models.length || conds.length) ? 'brand_model' : (params ? 'param_only' : 'brand_model');
+    return {
+      category: get('category').trim(),
+      rule_type,
+      spec_params: params,
+      qty: get('qty').trim(),
+      allowed_brands: brands,
+      allowed_models: models,
+      conditional_brands: conds,
+      applies_models: splitB(get('applies_models')),
+      source_clause: get('source_clause').trim(),
+    };
+  }).filter(r => r.category && (r.allowed_brands.length || r.allowed_models.length || r.conditional_brands.length || r.spec_params));
+}
+
+function openRuleEditorModal(ag, onSaved) {
+  ST.editRuleAgrId = ag.id;
+  ST.editRuleCb = onSaved;
+  $('#rule-edit-title').textContent = `规则二次校对 — ${ag.name}（${ag.version}）`;
+  renderEditableRulesTable($('#rule-edit-table-wrap'), ag.rules || []);
+  $('#rule-edit-modal').hidden = false;
+}
+$('#btn-modal-add-rule').onclick = () => appendEditableRuleRow($('#rule-edit-table-wrap'));
+$('#rule-edit-cancel').onclick = () => { $('#rule-edit-modal').hidden = true; };
+$('#rule-edit-save').onclick = async () => {
+  const rules = collectEditableRules($('#rule-edit-table-wrap'));
+  if (!rules.length) { toast('请至少保留 1 条有效规则', 'error'); return; }
+  try {
+    const res = await api(`/api/agreements/${ST.editRuleAgrId}/rules`, { method: 'PUT', body: JSON.stringify({ rules }) });
+    $('#rule-edit-modal').hidden = true;
+    toast(`二次校对已保存（共 ${res.rule_count} 条规则，${res.param_only_count || 0} 条仅参数）`);
+    if (ST.editRuleCb) await ST.editRuleCb();
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+function renderHistoryTable() {
+  const mineOnly = $('#hist-mine-only') && $('#hist-mine-only').checked;
+  const list = mineOnly ? (ST.historyItems || []).filter(it => it.is_owner) : (ST.historyItems || []);
+  $('#runhist-tbody').innerHTML = list.map(it => `<tr class="${it.can_archive ? '' : 'row-red'}">
+    <td>${esc(it.created_at)}</td>
+    <td>${it.is_owner ? `<span class="pill green">本人</span> ${esc(it.created_by_name || it.created_by)}` : `<span class="note">${esc(it.created_by_name || it.created_by || '历史记录')}</span>`}</td>
+    <td>${esc(it.customer_name)} / ${esc(it.project_name)}</td>
+    <td>${esc(it.bom_filename)}</td><td><span class="code">${esc(it.machine_codes || '-')}</span></td>
+    <td><span class="pill ${it.can_archive ? 'green' : 'red'}">${it.can_archive ? '可归档' : '不可归档'}</span></td>
+    <td><b style="color:var(--red)">${it.fail_count}</b> / ${it.cond_count} / ${it.review_count} / ${it.pass_count}</td>
+    <td style="white-space:nowrap">
+      <button class="btn ghost sm" type="button" data-hist-view="${it.id}">查看摘要</button>
+      ${(it.can_download && it.report_url)
+        ? `<a class="btn sm" href="${it.report_url}" download style="margin-left:6px">下载标红表</a>`
+        : `<span class="pill gray" style="margin-left:6px" title="仅系统管理员与校核人本人可下载">仅本人可下载</span>`}
+    </td>
+  </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">暂无记录</td></tr>';
+  $$('#runhist-tbody [data-hist-view]').forEach(b => b.onclick = () => openCheckDetailModal(Number(b.dataset.histView)));
+}
+async function loadHistory() {
+  try {
+    const data = await api('/api/history');
+    ST.historyItems = data.items || [];
+    renderHistoryTable();
+  } catch (e) { toast(e.message, 'error'); }
+}
+$('#btn-refresh-hist').onclick = loadHistory;
+$('#hist-mine-only').onchange = renderHistoryTable;
+
+// Product Manager staged drop + explicit bottom publish
+const reqDrop = $('#req-drop');
+reqDrop.onclick = () => $('#req-file-input').click();
+reqDrop.ondragover = e => { e.preventDefault(); reqDrop.classList.add('over'); };
+reqDrop.ondragleave = () => reqDrop.classList.remove('over');
+reqDrop.ondrop = e => { e.preventDefault(); reqDrop.classList.remove('over'); if (e.dataTransfer.files[0]) stageReqFile(e.dataTransfer.files[0]); };
+$('#req-file-input').onchange = e => { if (e.target.files[0]) stageReqFile(e.target.files[0]); };
+
+async function stageReqFile(file) {
+  ST.reqFile = file.name;
+  ST.reqB64 = await fileToB64(file);
+  $('#req-files').innerHTML = `<li><b>${esc(file.name)}</b><span class="pill amber">已暂存，请填写下方归属信息并点击「解析并发布」</span><span class="x" id="clr-req">✕</span></li>`;
+  $('#clr-req').onclick = () => { ST.reqFile = null; ST.reqB64 = null; $('#req-files').innerHTML = ''; };
+}
+
+$$('#req-type .radio').forEach(r => r.onclick = () => {
+  ST.reqType = r.dataset.val;
+  $$('#req-type .radio').forEach(x => x.classList.toggle('on', x === r));
+});
+
+$('#req-customer').onchange = updateReqProjDatalist;
+$('#btn-req-publish').onclick = async () => {
+  const custVal = Number($('#req-customer').value || 0);
+  const projVal = $('#req-project-name').value.trim();
+  const verVal = $('#req-version').value.trim();
+  if (!custVal) { toast('请先选择所属客户', 'error'); $('#req-customer').focus(); return; }
+  if (!projVal) { toast('请填写或选择归属项目（强制指定及协议均必须绑定项目）', 'error'); $('#req-project-name').focus(); return; }
+  if (!verVal) { toast('请填写版本号', 'error'); $('#req-version').focus(); return; }
+  const btn = $('#btn-req-publish');
+  const st = $('#req-status');
+  const t0 = Date.now();
+  btn.disabled = true;
+  st.textContent = '正在调用内网 DeepSeek 解析并发布，已耗时 0 秒（长协议通常需 1~3 分钟，请勿关闭页面）...';
+  const timer = setInterval(() => {
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    st.textContent = `正在调用内网 DeepSeek 解析并发布，已耗时 ${sec} 秒（长协议通常需 1~3 分钟，请勿关闭页面）...`;
+  }, 1000);
+  try {
+    const res = await api('/api/agreements/upload_publish', {
+      method: 'POST',
+      body: JSON.stringify({
+        customer_id: Number($('#req-customer').value || 0),
+        doc_type: ST.reqType,
+        agreement_key: $('#req-ag-key').value.trim(),
+        project_name: $('#req-project-name').value.trim(),
+        version: $('#req-version').value.trim(),
+        note: $('#req-note').value.trim(),
+        text: $('#req-paste').value.trim(),
+        filename: ST.reqFile || '',
+        content_base64: ST.reqB64 || ''
+      })
+    });
+    const sec = ((Date.now() - t0) / 1000).toFixed(1);
+    const box = $('#req-result-box'); box.hidden = false;
+    box.innerHTML = res.doc_type === 'override'
+      ? `<b>发布成功：</b>已提取并写入 <b>${res.count} 条</b>项目强制指定（来源：${esc(res.mode)}，耗时 ${sec}s），优先级高于技术协议。`
+      : `<b>发布成功：</b>协议「${esc(res.agreement_name)}」版本 <b>${esc(res.version)}</b> 共提取 <b>${res.rule_count} 条规则</b>${res.param_only_count ? `（其中 <b>${res.param_only_count} 条为“仅参数”：协议只给了电气参数、未指定品牌/型号，暂不参与自动判定）` : ''}（来源：${esc(res.mode)}，耗时 ${sec}s），请在下方进行二次校对。`;
+    st.textContent = `发布完成（耗时 ${sec} 秒）`;
+    ST.reqFile = null; ST.reqB64 = null; $('#req-files').innerHTML = '';
+    await loadBootstrap();
+
+    // 产品经理上传后立即展示解析规则表，支持直接二次校对并保存生效
+    const revCard = $('#req-review-card');
+    if (res.doc_type !== 'override' && res.agreement_id) {
+      ST.lastPublishedAgrId = res.agreement_id;
+      revCard.hidden = false;
+      $('#req-review-sub').textContent = `协议「${res.agreement_name}（${res.version}）」共 ${(res.rules || []).length} 条规则${res.param_only_count ? `（${res.param_only_count} 条标「仅参数」，需补型号才参与判定）` : ''}，可直接核对修改并保存`;
+      $('#btn-req-add-rule').hidden = false;
+      $('#btn-req-save-rules').hidden = false;
+      $('#req-review-body').innerHTML = '<div class="table-scroll" id="req-review-tbl-wrap"></div>';
+      renderEditableRulesTable($('#req-review-tbl-wrap'), res.rules || []);
+      revCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (res.doc_type === 'override' && res.overrides) {
+      ST.lastPublishedAgrId = null;
+      revCard.hidden = false;
+      $('#req-review-sub').textContent = `已写入 ${res.overrides.length} 条项目强制指定（可在「项目与强制指定」中随时管理）`;
+      $('#btn-req-add-rule').hidden = true;
+      $('#btn-req-save-rules').hidden = true;
+      $('#req-review-body').innerHTML = `<div class="table-scroll"><table><thead><tr><th>器件类别</th><th>允许厂家</th><th>允许型号</th><th>来源说明</th></tr></thead><tbody>
+        ${res.overrides.map(o => `<tr><td><b>${esc(o.category)}</b></td><td>${esc((o.allowed_brands || []).join(' / ') || '—')}</td><td>${(o.allowed_models || []).map(m => `<span class="code">${esc(m)}</span>`).join(' / ') || '<span class="note">（仅限厂家）</span>'}</td><td class="note">${esc(o.source_note || o.notes || '')}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    }
+    // 同步预选主页的客户与项目，确保切到主页立刻展示对应规则
+    if (res.customer_id) {
+      $('#chk-customer').value = String(res.customer_id);
+      updateProjSelect(res.project_id || '');
+    }
+    toast('解析并发布成功，请核对下方规则');
+  } catch (e) { toast(e.message, 'error'); st.textContent = '发布失败：' + e.message; }
+  finally { clearInterval(timer); btn.disabled = false; }
+};
+
+$('#btn-req-add-rule').onclick = () => appendEditableRuleRow($('#req-review-tbl-wrap'));
+$('#btn-req-go-agr').onclick = () => {
+  if (ST.lastPublishedAgrId) ST.curAgrId = ST.lastPublishedAgrId;
+  showView('agr');
+};
+$('#btn-req-save-rules').onclick = async () => {
+  if (!ST.lastPublishedAgrId) return;
+  const rules = collectEditableRules($('#req-review-tbl-wrap'));
+  if (!rules.length) { toast('请至少保留 1 条有效规则', 'error'); return; }
+  try {
+    const res = await api(`/api/agreements/${ST.lastPublishedAgrId}/rules`, { method: 'PUT', body: JSON.stringify({ rules }) });
+    const pn = res.param_only_count || 0;
+    $('#req-review-sub').textContent = `二次校对已保存，共 ${res.rule_count} 条规则（其中 ${pn} 条仅参数不参与判定）`;
+    await loadBootstrap();
+    if (canCheck()) await loadHomeProjectRules();
+    toast(`二次校对已保存（共 ${res.rule_count} 条规则，${pn} 条仅参数）`);
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+function populateManageFilters() {
+  const prevC = $('#flt-customer').value;
+  const prevM = $('#flt-model').value;
+  $('#flt-customer').innerHTML = '<option value="">全部客户</option>' + ST.customers.map(c => `<option value="${c.id}">${esc(c.name)}（${esc(c.code)}）</option>`).join('');
+  if (prevC) $('#flt-customer').value = prevC;
+
+  const cid = Number($('#flt-customer').value || 0);
+  const modelSet = new Set();
+  (ST.allAgreements || []).forEach(a => {
+    if (cid && a.customer_id !== cid) return;
+    if (a.agreement_key) modelSet.add(a.agreement_key);
+    (a.scope || []).forEach(s => { if (s.model_code) modelSet.add(s.model_code); });
+  });
+  (ST.projects || []).forEach(p => {
+    if (cid && p.customer_id !== cid) return;
+    if (p.machine_code) modelSet.add(p.machine_code);
+  });
+  const models = Array.from(modelSet).sort();
+  $('#flt-model').innerHTML = '<option value="">全部机型 / 协议标识</option>' + models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  if (prevM && modelSet.has(prevM)) $('#flt-model').value = prevM;
+}
+
+function _matchManageFilter(textBlob, customerId, scopeCodes = [], agKey = '', machineCode = '') {
+  const fltC = Number($('#flt-customer').value || 0);
+  const fltM = ($('#flt-model').value || '').trim().toUpperCase();
+  const fltK = ($('#flt-keyword').value || '').trim().toUpperCase();
+  if (fltC && customerId !== fltC) return false;
+  if (fltM) {
+    const hitM = (agKey || '').toUpper() === fltM
+      || (machineCode || '').toUpper() === fltM
+      || scopeCodes.some(s => String(s || '').toUpperCase() === fltM)
+      || textBlob.toUpperCase().includes(fltM);
+    if (!hitM) return false;
+  }
+  if (fltK && !textBlob.toUpperCase().includes(fltK)) return false;
+  return true;
+}
+
+async function loadAgreements() {
+  const data = await api('/api/agreements');
+  ST.allAgreements = data.items || [];
+  populateManageFilters();
+  renderAgreementsAndProjects();
+}
+
+function renderAgreementsAndProjects() {
+  const all = ST.allAgreements || [];
+  const latestOnly = $('#flt-latest-only').checked;
+  const fltC = Number($('#flt-customer').value || 0);
+  const fltM = ($('#flt-model').value || '').trim().toUpperCase();
+  const fltK = ($('#flt-keyword').value || '').trim().toUpperCase();
+
+  const items = all.filter(a => {
+    if (latestOnly && !a.is_active) return false;
+    if (fltC && a.customer_id !== fltC) return false;
+    const scopeCodes = (a.scope || []).map(s => String(s.model_code || ''));
+    const projNames = (a.bound_projects || []).map(p => `${p.name} ${p.machine_code || ''}`).join(' ');
+    const blob = `${a.name} ${a.agreement_key} ${a.version} ${a.customer_name} ${scopeCodes.join(' ')} ${projNames}`.toUpperCase();
+    if (fltM && !(String(a.agreement_key || '').toUpperCase() === fltM || scopeCodes.some(s => s.toUpperCase() === fltM) || blob.includes(fltM))) return false;
+    if (fltK && !blob.includes(fltK)) return false;
+    return true;
+  });
+
+  $('#agr-count-hint').textContent = `共 ${items.length} 条`;
+  renderProjects();
+
+  if (!items.length) {
+    $('#agr-list').innerHTML = '<p class="note">当前筛选条件下暂无协议/白名单</p>';
+    $('#agr-rules').innerHTML = '<p class="note">请调整上方客户或机型筛选条件。</p>';
+    $('#agr-check-bar').hidden = true;
+    $('#agr-ver-badge').innerHTML = '';
+    $('#agr-ver-select').hidden = true;
+    $('#btn-del-agr').hidden = true;
+    $('#btn-edit-agr-rules').hidden = true;
+    return;
+  }
+
+  // 若当前选中项是某协议的历史版本，只要该协议在 all 中仍存在则保留选中，否则选第一项
+  let cur = all.find(a => a.id === ST.curAgrId);
+  if (!cur || !items.some(a => a.customer_id === cur.customer_id && a.agreement_key === cur.agreement_key)) {
+    cur = items[0];
+    ST.curAgrId = cur.id;
+  }
+
+  $('#agr-list').innerHTML = items.map(a => {
+    const isSel = (a.id === cur.id) || (a.customer_id === cur.customer_id && a.agreement_key === cur.agreement_key && latestOnly);
+    const lc = a.latest_check;
+    const chkPill = lc
+      ? `<span class="pill ${lc.can_archive ? 'green' : 'red'}" style="font-size:10.5px">${lc.can_archive ? '最新校核:可归档' : `最新校核:不合格${lc.fail_count}`}</span>`
+      : '';
+    return `<div class="agr-item ${isSel ? 'on' : ''}" data-aid="${a.id}">
+      <div style="font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span>${esc(a.name)}</span>
+        ${a.is_active ? '<span class="pill green" style="font-size:10.5px">最新版</span>' : '<span class="pill gray" style="font-size:10.5px">历史版</span>'}
+      </div>
+      <div class="note" style="margin-top:4px">${esc(a.customer_name)} · 标识 <span class="code">${esc(a.agreement_key)}</span> · ${esc(a.version)} · ${a.rules.length}条规则</div>
+      ${chkPill ? `<div style="margin-top:5px">${chkPill}</div>` : ''}
+    </div>`;
+  }).join('');
+  $$('#agr-list .agr-item').forEach(el => el.onclick = () => { ST.curAgrId = Number(el.dataset.aid); renderAgreementsAndProjects(); });
+
+  // 版本切换器：同 (customer_id, agreement_key) 下的最新版与历史版本
+  const sameKeyVers = all.filter(a => a.customer_id === cur.customer_id && a.agreement_key === cur.agreement_key);
+  $('#agr-ver-badge').innerHTML = cur.is_active
+    ? `<span class="pill green">最新版 · ${esc(cur.version)}</span>`
+    : `<span class="pill gray">历史版本 · ${esc(cur.version)}</span>`;
+  const verSel = $('#agr-ver-select');
+  if (sameKeyVers.length > 1) {
+    verSel.hidden = false;
+    verSel.innerHTML = sameKeyVers.map(v => `<option value="${v.id}">${esc(v.version)}${v.is_active ? '（最新版·生效中）' : '（历史版）'} · ${esc((v.created_at || '').slice(0, 10))}</option>`).join('');
+    verSel.value = String(cur.id);
+    verSel.onchange = () => { ST.curAgrId = Number(verSel.value); renderAgreementsAndProjects(); };
+  } else {
+    verSel.hidden = true;
+  }
+
+  // 最新校核结果查看条（产品经理可在线查看校核明细但不可下载 BOM；仅管理员可下载）
+  const chkBar = $('#agr-check-bar');
+  chkBar.hidden = false;
+  const recent = cur.recent_checks || [];
+  if (recent.length) {
+    const lc = recent[0];
+    chkBar.className = 'check-banner ' + (lc.can_archive ? 'ok' : 'fail');
+    const selHtml = recent.length > 1
+      ? `<select id="agr-chk-select" style="min-width:210px;padding:4px 8px;font-size:12.5px">${recent.map(x => `<option value="${x.id}">${esc(x.bom_filename)}（${esc((x.created_at || '').slice(5, 16))} · ${x.can_archive ? '可归档' : '不合格' + x.fail_count}）</option>`).join('')}</select>`
+      : `<b>${esc(lc.bom_filename)}</b>`;
+    chkBar.innerHTML = `
+      <span class="pill ${lc.can_archive ? 'green' : 'red'}">${lc.can_archive ? '可归档' : '不可归档'}</span>
+      <span>最新校核：${selHtml}</span>
+      <span class="note">项目：${esc(lc.project_name || '—')}${lc.created_by_name ? ' ｜ 校核人：' + esc(lc.created_by_name) : ''} ｜ 不合格 <b style="color:var(--red)">${lc.fail_count}</b> / 需确认 ${lc.cond_count} / 复核 ${lc.review_count} / 合格 <b style="color:var(--green)">${lc.pass_count}</b></span>
+      <span style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button class="btn sm" type="button" id="btn-agr-view-chk">查看校核结果</button>
+        ${(lc.can_download && lc.report_url)
+          ? `<a class="btn ghost sm" id="lnk-agr-dl-chk" href="${lc.report_url}" download>下载标红 Excel</a>`
+          : `<span class="pill gray" title="非管理员与对应项目经理不可下载 BOM">不可下载 BOM</span>`}
+      </span>`;
+    const getSelectedCheck = () => {
+      const selEl = $('#agr-chk-select');
+      const hid = selEl ? Number(selEl.value) : lc.id;
+      return recent.find(x => x.id === hid) || lc;
+    };
+    $('#btn-agr-view-chk').onclick = () => openCheckDetailModal(getSelectedCheck().id);
+    if ($('#agr-chk-select')) {
+      $('#agr-chk-select').onchange = () => {
+        const sc = getSelectedCheck();
+        const dl = $('#lnk-agr-dl-chk');
+        if (dl) {
+          if (sc.can_download && sc.report_url) { dl.href = sc.report_url; dl.hidden = false; }
+          else { dl.hidden = true; }
+        }
+      };
+    }
+  } else {
+    chkBar.className = 'check-banner';
+    const bpNames = (cur.bound_projects || []).map(p => p.name).join('、');
+    chkBar.innerHTML = `<span class="note">关联项目：<b>${esc(bpNames || '暂无绑定项目')}</b> ｜ 暂无关联 BOM 校核记录（项目经理校核后将自动同步到此处供产品经理在线查看）</span>`;
+  }
+
+  $('#btn-edit-agr-rules').hidden = false;
+  $('#btn-edit-agr-rules').onclick = () => openRuleEditorModal(cur, async () => { await loadBootstrap(); await loadAgreements(); if (canCheck()) await loadHomeProjectRules(); });
+  $('#btn-del-agr').hidden = false;
+  $('#btn-del-agr').onclick = async () => {
+    if (!confirm(`确认删除协议「${cur.name}（${cur.version}）」？删除后无法恢复。`)) return;
+    try {
+      await api(`/api/agreements/${cur.id}`, { method: 'DELETE' });
+      ST.curAgrId = null;
+      await loadBootstrap();
+      await loadAgreements();
+      toast('协议版本已删除');
+    } catch (e) { toast(e.message, 'error'); }
+  };
+
+  // 规则条目明细表（已去掉“适用机型”列；仅参数规则单独标注，不参与自动判定）
+  const paramCnt = cur.rules.filter(r => (r.rule_type || '') === 'param_only').length;
+  $('#agr-rules').innerHTML = `${paramCnt ? `<div class="alert" style="background:#fff7e6;border:1px solid #ffe0a3;color:#8a5b00;margin-bottom:10px"><b>提示：</b>本协议有 ${paramCnt} 项器件只规定了电气参数、未指定品牌/型号（标记「仅参数」），这些条目不参与 BOM 自动判定；如需管控请在「在线校对 / 编辑规则」中为对应条目补填允许型号/品牌。</div>` : ''}
+    <div class="table-scroll"><table><thead><tr><th>类别</th><th>允许型号</th><th>允许品牌</th><th>需甲方同意</th><th style="width:190px">协议电气参数（仅参考）</th><th>条款</th></tr></thead><tbody>
+    ${cur.rules.map(r => `<tr>
+      <td><b>${esc(r.category)}</b>${(r.rule_type || '') === 'param_only' ? ' <span class="pill amber">仅参数</span>' : ''}</td>
+      <td>${(r.allowed_models||[]).length ? r.allowed_models.map(m => `<span class="code">${esc(m)}</span>`).join(' / ') : '<span class="note">（仅限厂家）</span>'}</td>
+      <td>${(r.allowed_brands||[]).join(' / ') || '—'}</td>
+      <td>${(r.conditional_brands||[]).join(' / ') || '—'}</td>
+      <td class="note">${esc(r.spec_params || '') || '—'}${r.qty ? `<br>数量：${esc(r.qty)}` : ''}</td>
+      <td class="note">${esc(r.source_clause||'')}</td>
+    </tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+$('#flt-customer').onchange = () => { populateManageFilters(); renderAgreementsAndProjects(); };
+$('#flt-model').onchange = renderAgreementsAndProjects;
+$('#flt-keyword').oninput = renderAgreementsAndProjects;
+$('#flt-latest-only').onchange = renderAgreementsAndProjects;
+$('#btn-flt-reset').onclick = () => {
+  $('#flt-customer').value = '';
+  $('#flt-model').value = '';
+  $('#flt-keyword').value = '';
+  $('#flt-latest-only').checked = true;
+  populateManageFilters();
+  renderAgreementsAndProjects();
+};
+
+function renderProjAgrChecks(customerId, selectedIds = []) {
+  const box = $('#edit-proj-agrs');
+  const cid = Number(customerId || 0);
+  const ags = ST.agreements.filter(a => a.customer_id === cid);
+  if (!ags.length) {
+    box.innerHTML = '<span class="note">该客户暂无已发布生效协议</span>';
+    return;
+  }
+  const sel = new Set((selectedIds || []).map(Number));
+  box.innerHTML = ags.map(a => `<label><input type="checkbox" value="${a.id}" ${sel.has(a.id) ? 'checked' : ''}><span>${esc(a.name)}（${esc(a.version)} · ${esc(a.agreement_key)}）</span></label>`).join('');
+}
+
+function openProjModal(proj) {
+  $('#proj-modal-title').textContent = proj ? '编辑项目' : '新增项目';
+  $('#edit-proj-id').value = proj ? String(proj.id) : '';
+  $('#edit-proj-cust').innerHTML = ST.customers.map(c => `<option value="${c.id}">${esc(c.name)}（${esc(c.code)}）</option>`).join('');
+  const cid = proj ? proj.customer_id : (ST.customers[0] ? ST.customers[0].id : '');
+  $('#edit-proj-cust').value = String(cid);
+  $('#edit-proj-name').value = proj ? proj.name : '';
+  $('#edit-proj-machine').value = proj ? (proj.machine_code || '') : '';
+  $('#edit-proj-notes').value = proj ? (proj.notes || '') : '';
+  renderProjAgrChecks(cid, proj ? (proj.agreement_ids || []) : []);
+  $('#proj-modal').hidden = false;
+}
+
+$('#btn-new-proj').onclick = () => openProjModal(null);
+$('#proj-modal-cancel').onclick = () => { $('#proj-modal').hidden = true; };
+$('#edit-proj-cust').onchange = () => renderProjAgrChecks($('#edit-proj-cust').value, []);
+$('#proj-edit-form').onsubmit = async e => {
+  e.preventDefault();
+  const pid = $('#edit-proj-id').value;
+  const agrIds = $$('#edit-proj-agrs input:checked').map(el => Number(el.value));
+  const payload = {
+    customer_id: Number($('#edit-proj-cust').value || 0),
+    name: $('#edit-proj-name').value.trim(),
+    machine_code: $('#edit-proj-machine').value.trim(),
+    agreement_ids: agrIds,
+    notes: $('#edit-proj-notes').value.trim(),
+  };
+  try {
+    if (pid) {
+      await api(`/api/projects/${pid}`, { method: 'PUT', body: JSON.stringify(payload) });
+      toast('项目修改已保存');
+    } else {
+      await api('/api/projects', { method: 'POST', body: JSON.stringify(payload) });
+      toast('项目已新增');
+    }
+    $('#proj-modal').hidden = true;
+    await loadBootstrap();
+    await loadAgreements();
+  } catch (err) { toast(err.message, 'error'); }
+};
+
+async function openOverridesModal(proj) {
+  $('#ov-modal-title').textContent = `项目强制指定（Tier 3）— ${proj.name}`;
+  $('#ov-modal-list').innerHTML = '<p class="note">加载中...</p>';
+  $('#ov-modal').hidden = false;
+  try {
+    const data = await api(`/api/projects/${proj.id}/overrides`);
+    const items = data.items || [];
+    if (!items.length) {
+      $('#ov-modal-list').innerHTML = '<p class="note">该项目暂无强制指定条目，可在「需求上传」中选择“项目强制指定”添加。</p>';
+      return;
+    }
+    $('#ov-modal-list').innerHTML = `<div class="table-scroll"><table><thead><tr><th>器件类别</th><th>允许型号 / 品牌</th><th>来源说明</th><th style="width:80px">操作</th></tr></thead><tbody>
+      ${items.map(it => `<tr>
+        <td><b>${esc(it.category)}</b></td>
+        <td>${(it.allowed_models||[]).map(m => `<span class="code">${esc(m)}</span>`).join(' / ')} ${it.allowed_brands && it.allowed_brands.length ? `<div class="note">品牌：${esc(it.allowed_brands.join(' / '))}</div>` : ''}</td>
+        <td class="note">${esc(it.source_note || '')}${it.notes ? '<br>' + esc(it.notes) : ''}</td>
+        <td><button class="btn danger-ghost sm" type="button" data-del-ov="${it.id}">删除</button></td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
+    $$('#ov-modal-list [data-del-ov]').forEach(btn => btn.onclick = async () => {
+      if (!confirm('确认删除这条项目强制指定？')) return;
+      try {
+        await api(`/api/overrides/${btn.dataset.delOv}`, { method: 'DELETE' });
+        await loadBootstrap();
+        renderProjects();
+        await openOverridesModal(proj);
+        toast('强制指定已删除');
+      } catch (e) { toast(e.message, 'error'); }
+    });
+  } catch (e) { $('#ov-modal-list').innerHTML = `<div class="alert red">${esc(e.message)}</div>`; }
+}
+$('#ov-modal-close').onclick = () => { $('#ov-modal').hidden = true; };
+
+function renderProjects() {
+  const fltC = Number($('#flt-customer').value || 0);
+  const fltM = ($('#flt-model').value || '').trim().toUpperCase();
+  const fltK = ($('#flt-keyword').value || '').trim().toUpperCase();
+  const allAgs = (ST.allAgreements && ST.allAgreements.length) ? ST.allAgreements : ST.agreements;
+
+  const filtered = ST.projects.filter(p => {
+    if (fltC && p.customer_id !== fltC) return false;
+    const c = ST.customers.find(x => x.id === p.customer_id);
+    const agrKeys = (p.agreement_ids || []).map(id => {
+      const a = allAgs.find(x => x.id === id);
+      return a ? `${a.agreement_key} ${a.name}` : '';
+    }).join(' ');
+    const blob = `${p.name} ${p.machine_code || ''} ${p.notes || ''} ${c ? c.name : ''} ${agrKeys}`.toUpperCase();
+    if (fltM && !(String(p.machine_code || '').toUpperCase() === fltM || blob.includes(fltM))) return false;
+    if (fltK && !blob.includes(fltK)) return false;
+    return true;
+  });
+
+  if ($('#proj-count-hint')) $('#proj-count-hint').textContent = `共 ${filtered.length} 个项目`;
+
+  $('#proj-list').innerHTML = filtered.map(p => {
+    const c = ST.customers.find(x => x.id === p.customer_id);
+    const agrNames = (p.agreement_ids || []).map(id => {
+      const a = allAgs.find(x => x.id === id);
+      return a ? `${a.agreement_key}(${a.version})` : `#${id}`;
+    });
+    return `<div class="proj-card">
+      <div style="font-weight:700">${esc(p.name)}</div>
+      <div class="note" style="margin-top:6px">客户：${c ? esc(c.name) : '-'} · 强制指定：<b>${p.override_count}</b> 条</div>
+      <div class="note" style="margin-top:4px">绑定协议：${agrNames.length ? esc(agrNames.join('、')) : '默认客户全部生效协议'}</div>
+      ${p.notes ? `<div class="note" style="margin-top:4px">备注：${esc(p.notes)}</div>` : ''}
+      <div class="proj-ops">
+        <button class="btn ghost sm" type="button" data-edit-proj="${p.id}">编辑</button>
+        <button class="btn ghost sm" type="button" data-ov-proj="${p.id}">强制指定 (${p.override_count})</button>
+        <button class="btn danger-ghost sm" type="button" data-del-proj="${p.id}">删除</button>
+      </div>
+    </div>`;
+  }).join('') || '<p class="note">当前筛选条件下暂无项目</p>';
+  $$('#proj-list [data-edit-proj]').forEach(b => b.onclick = () => {
+    const p = ST.projects.find(x => x.id === Number(b.dataset.editProj));
+    if (p) openProjModal(p);
+  });
+  $$('#proj-list [data-ov-proj]').forEach(b => b.onclick = () => {
+    const p = ST.projects.find(x => x.id === Number(b.dataset.ovProj));
+    if (p) openOverridesModal(p);
+  });
+  $$('#proj-list [data-del-proj]').forEach(b => b.onclick = async () => {
+    const p = ST.projects.find(x => x.id === Number(b.dataset.delProj));
+    if (!p) return;
+    if (!confirm(`确认删除项目「${p.name}」？（将同时移除该项目的强制指定，不影响历史校核报告）`)) return;
+    try {
+      await api(`/api/projects/${p.id}`, { method: 'DELETE' });
+      await loadBootstrap();
+      await loadAgreements();
+      toast(`项目「${p.name}」已删除`);
+    } catch (e) { toast(e.message, 'error'); }
+  });
+}
+
+function renderCustomers() {
+  const adm = isAdmin();
+  $('#cust-tbody').innerHTML = ST.customers.map(c => `<tr>
+    <td><b>${esc(c.name)}</b></td>
+    <td><span class="code">${esc(c.code)}</span></td>
+    <td><span class="pill green">启用</span></td>
+    ${adm ? `<td style="white-space:nowrap">
+      <button class="btn ghost sm" type="button" data-edit-cust="${c.id}">编辑</button>
+      <button class="btn danger-ghost sm" type="button" data-del-cust="${c.id}" style="margin-left:6px">删除</button>
+    </td>` : ''}
+  </tr>`).join('') || `<tr><td colspan="${adm ? 4 : 3}" style="text-align:center;color:var(--muted)">暂无客户</td></tr>`;
+  if (!adm) return;
+  $$('#cust-tbody [data-edit-cust]').forEach(b => b.onclick = () => {
+    const c = ST.customers.find(x => x.id === Number(b.dataset.editCust));
+    if (!c) return;
+    $('#edit-cust-id').value = String(c.id);
+    $('#edit-cust-name').value = c.name;
+    $('#edit-cust-code').value = c.code;
+    $('#cust-modal').hidden = false;
+  });
+  $$('#cust-tbody [data-del-cust]').forEach(b => b.onclick = async () => {
+    const c = ST.customers.find(x => x.id === Number(b.dataset.delCust));
+    if (!c) return;
+    if (!confirm(`确认删除客户「${c.name}（${c.code}）」？`)) return;
+    try {
+      await api(`/api/customers/${c.id}`, { method: 'DELETE' });
+      await loadBootstrap();
+      toast(`客户「${c.name}」已删除`);
+    } catch (e) { toast(e.message, 'error'); }
+  });
+}
+$('#cust-modal-cancel').onclick = () => { $('#cust-modal').hidden = true; };
+$('#cust-edit-form').onsubmit = async e => {
+  e.preventDefault();
+  const cid = $('#edit-cust-id').value;
+  const name = $('#edit-cust-name').value.trim();
+  const code = $('#edit-cust-code').value.trim().toUpperCase();
+  try {
+    await api(`/api/customers/${cid}`, { method: 'PUT', body: JSON.stringify({ name, code }) });
+    $('#cust-modal').hidden = true;
+    await loadBootstrap();
+    toast(`客户已更新为「${name} (${code})」`);
+  } catch (err) { toast(err.message, 'error'); }
+};
+
+$('#btn-add-cust').onclick = async () => {
+  try {
+    const name = $('#new-cust-name').value.trim();
+    const code = $('#new-cust-code').value.trim().toUpperCase();
+    await api('/api/customers', { method: 'POST', body: JSON.stringify({ name, code }) });
+    $('#new-cust-name').value = ''; $('#new-cust-code').value = '';
+    await loadBootstrap();
+    toast(`客户「${name} (${code})」已归档入库`);
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+async function loadSettings() {
+  try {
+    const cfg = await api('/api/settings');
+    $('#set-url').value = cfg.deepseek_base_url || '';
+    $('#set-model').value = cfg.deepseek_model || 'deepseek-chat';
+    $('#set-key').placeholder = cfg.deepseek_api_key_masked ? `已保存 (${cfg.deepseek_api_key_masked})，留空不修改` : 'sk-...';
+  } catch (e) { /* 非管理员忽略 */ }
+}
+$('#btn-save-cfg').onclick = async () => {
+  try {
+    const body = { deepseek_base_url: $('#set-url').value.trim(), deepseek_model: $('#set-model').value.trim() };
+    const k = $('#set-key').value.trim(); if (k) body.deepseek_api_key = k;
+    await api('/api/settings', { method: 'POST', body: JSON.stringify(body) });
+    toast('DeepSeek API 配置已保存');
+  } catch (e) { toast(e.message, 'error'); }
+};
+$('#btn-test-cfg').onclick = async () => {
+  $('#cfg-test-msg').textContent = '测试中...';
+  try {
+    const res = await api('/api/settings/test', { method: 'POST', body: JSON.stringify({ deepseek_base_url: $('#set-url').value.trim(), deepseek_api_key: $('#set-key').value.trim(), deepseek_model: $('#set-model').value.trim() }) });
+    const r = res.reply || {};
+    const extra = [r.model ? `模型：${r.model}` : '', r.elapsed_s != null ? `耗时 ${r.elapsed_s}s` : ''].filter(Boolean).join('，');
+    $('#cfg-test-msg').textContent = extra ? `✅ 连接成功（${extra}）` : '✅ 连接成功';
+  } catch (e) { $('#cfg-test-msg').textContent = '❌ ' + e.message; }
+};
+
+// Admin: 账号与权限管理（含产品经理注册口令维护）
+const ROLE_PILL = { admin: 'purple', pm: 'blue', proj_mgr: 'green' };
+async function loadUsers() {
+  if (!isAdmin()) return;
+  try {
+    const data = await api('/api/users');
+    ST.users = data.items || [];
+    ST.allowProjMgrRegister = data.allow_proj_mgr_register !== false;
+    ST.pmRegisterEnabled = !!(data.pm_register_code || '').trim();
+    $('#chk-allow-reg').checked = ST.allowProjMgrRegister;
+    $('#pm-reg-code-inp').value = data.pm_register_code || '';
+    renderUsers();
+  } catch (e) { toast(e.message, 'error'); }
+}
+function renderUsers() {
+  const tbody = $('#users-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = (ST.users || []).map(u => {
+    const statTxt = u.role === 'pm'
+      ? `协议 ${u.agreement_count || 0} 份`
+      : (u.role === 'proj_mgr' ? `校核 ${u.check_count || 0} 次` : `协议 ${u.agreement_count || 0} / 校核 ${u.check_count || 0}`);
+    return `<tr>
+      <td><span class="code">${esc(u.username)}</span></td>
+      <td><b>${esc(u.display_name)}</b></td>
+      <td><span class="pill ${ROLE_PILL[u.role] || 'gray'}">${esc(u.role_label || u.role)}</span></td>
+      <td class="note">${statTxt}</td>
+      <td><span class="pill ${u.is_active ? 'green' : 'red'}">${u.is_active ? '启用' : '已停用'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn ghost sm" type="button" data-edit-u="${esc(u.username)}">编辑 / 重置密码</button>
+        ${(u.username !== 'admin' && (!ST.user || u.username !== ST.user.username))
+          ? `<button class="btn danger-ghost sm" type="button" data-del-u="${esc(u.username)}" style="margin-left:6px">删除</button>`
+          : ''}
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">暂无账号</td></tr>';
+
+  $$('#users-tbody [data-edit-u]').forEach(b => b.onclick = () => {
+    const u = ST.users.find(x => x.username === b.dataset.editU);
+    if (!u) return;
+    $('#user-edit-title').textContent = `编辑账号 — ${u.username}`;
+    $('#edit-u-username').value = u.username;
+    $('#edit-u-dname').value = u.display_name;
+    $('#edit-u-role').value = u.role;
+    $('#edit-u-pwd').value = '';
+    $('#edit-u-active').checked = !!u.is_active;
+    $('#user-edit-modal').hidden = false;
+  });
+  $$('#users-tbody [data-del-u]').forEach(b => b.onclick = async () => {
+    const uname = b.dataset.delU;
+    if (!confirm(`确认删除账号「${uname}」？删除后该账号无法登录（已产生的历史校核记录仍保留）。`)) return;
+    try {
+      await api(`/api/users/${encodeURIComponent(uname)}`, { method: 'DELETE' });
+      await loadUsers();
+      toast(`账号「${uname}」已删除`);
+    } catch (e) { toast(e.message, 'error'); }
+  });
+}
+
+$('#chk-allow-reg').onchange = async () => {
+  const on = $('#chk-allow-reg').checked;
+  try {
+    await api('/api/settings', { method: 'POST', body: JSON.stringify({ allow_proj_mgr_register: on ? '1' : '0' }) });
+    ST.allowProjMgrRegister = on;
+    applyAuth();
+    toast(on ? '已开启项目经理自助注册' : '已关闭项目经理自助注册');
+  } catch (e) { toast(e.message, 'error'); $('#chk-allow-reg').checked = !on; }
+};
+
+$('#btn-save-pm-code').onclick = async () => {
+  const code = $('#pm-reg-code-inp').value.trim();
+  try {
+    await api('/api/settings', { method: 'POST', body: JSON.stringify({ pm_register_code: code }) });
+    ST.pmRegisterEnabled = !!code;
+    applyAuth();
+    toast(code ? `产品经理注册口令已更新为「${code}」` : '已清空口令（已暂停产品经理自助注册）');
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+$('#btn-toggle-batch-u').onclick = () => { $('#batch-user-box').hidden = !$('#batch-user-box').hidden; };
+
+$('#btn-add-user').onclick = async () => {
+  const username = $('#new-u-name').value.trim();
+  const display_name = $('#new-u-dname').value.trim();
+  const role = $('#new-u-role').value;
+  const password = $('#new-u-pwd').value;
+  try {
+    await api('/api/users', { method: 'POST', body: JSON.stringify({ username, display_name, role, password }) });
+    $('#new-u-name').value = ''; $('#new-u-dname').value = ''; $('#new-u-pwd').value = '';
+    await loadUsers();
+    toast(`账号「${username}（${display_name}）」已开通`);
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+$('#btn-batch-add-user').onclick = async () => {
+  const batch_text = $('#batch-u-text').value.trim();
+  const role = $('#batch-u-role').value;
+  const default_password = $('#batch-u-pwd').value;
+  try {
+    const res = await api('/api/users', { method: 'POST', body: JSON.stringify({ batch_text, role, default_password }) });
+    $('#batch-u-text').value = ''; $('#batch-u-pwd').value = '';
+    await loadUsers();
+    const skipMsg = (res.skipped || []).length ? `，跳过已存在 ${res.skipped.length} 个` : '';
+    toast(`批量创建完成：成功开通 ${(res.created || []).length} 个账号${skipMsg}`);
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+$('#user-edit-cancel').onclick = () => { $('#user-edit-modal').hidden = true; };
+$('#user-edit-form').onsubmit = async e => {
+  e.preventDefault();
+  const uname = $('#edit-u-username').value;
+  const payload = {
+    display_name: $('#edit-u-dname').value.trim(),
+    role: $('#edit-u-role').value,
+    is_active: $('#edit-u-active').checked,
+  };
+  const pwd = $('#edit-u-pwd').value.trim();
+  if (pwd) payload.password = pwd;
+  try {
+    await api(`/api/users/${encodeURIComponent(uname)}`, { method: 'PUT', body: JSON.stringify(payload) });
+    $('#user-edit-modal').hidden = true;
+    await loadUsers();
+    toast(`账号「${uname}」已更新`);
+  } catch (err) { toast(err.message, 'error'); }
+};
+
+// 物料主数据库查询与在线热更新（管理员/产品经理）
+async function loadMaterialCatalog(q = '') {
+  if (!canManage()) return;
+  try {
+    const data = await api(`/api/material_catalog?q=${encodeURIComponent(q)}&limit=50`);
+    const s = data.stats || {};
+    $('#cat-stats-hint').textContent = `当前共 ${s.rows || 0} 条物料 · ${s.unique_part_nos || 0} 个编码 · ${s.unique_brands || 0} 个厂家${s.updated_at ? ' · 更新于 ' + s.updated_at : ''}`;
+    $('#cat-tbody').innerHTML = (data.items || []).map(r => `<tr>
+      <td><span class="note">${esc(r.cat_name || r.cat_code || '—')}</span></td>
+      <td><span class="code">${esc(r.part_no)}</span></td>
+      <td><b>${esc(r.brand || '—')}</b></td>
+      <td>${r.model ? `<span class="code">${esc(r.model)}</span>` : '<span class="note">—</span>'}</td>
+      <td class="note">${esc(r.desc || '')}</td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">未查到匹配的物料记录</td></tr>';
+  } catch (e) { /* ignore */ }
+}
+
+const catDrop = $('#cat-drop');
+catDrop.onclick = () => $('#cat-file-input').click();
+catDrop.ondragover = e => { e.preventDefault(); catDrop.classList.add('over'); };
+catDrop.ondragleave = () => catDrop.classList.remove('over');
+catDrop.ondrop = e => { e.preventDefault(); catDrop.classList.remove('over'); if (e.dataTransfer.files[0]) stageCatFile(e.dataTransfer.files[0]); };
+$('#cat-file-input').onchange = e => { if (e.target.files[0]) stageCatFile(e.target.files[0]); };
+async function stageCatFile(file) {
+  ST.catFile = file.name;
+  ST.catB64 = await fileToB64(file);
+  $('#cat-files').innerHTML = `<li><b>${esc(file.name)}</b><span class="pill blue">已就绪，点击下方「立即上传并热更新」生效</span><span class="x" id="clr-cat">✕</span></li>`;
+  $('#clr-cat').onclick = () => { ST.catFile = null; ST.catB64 = null; $('#cat-files').innerHTML = ''; $('#btn-cat-import').disabled = true; };
+  $('#btn-cat-import').disabled = false;
+  $('#cat-import-res').hidden = true;
+}
+$('#btn-cat-import').onclick = async () => {
+  if (!ST.catFile || !ST.catB64) return;
+  const mode = $('#cat-import-mode').value;
+  if (mode === 'replace' && !confirm('确认使用新表格全量替换当前物料主数据库？（系统会自动备份旧库到 data/catalog_backups/）')) return;
+  const btn = $('#btn-cat-import');
+  btn.disabled = true;
+  $('#cat-import-msg').textContent = '正在解析并热更新物料主数据库...';
+  try {
+    const res = await api('/api/material_catalog/import', {
+      method: 'POST',
+      body: JSON.stringify({ filename: ST.catFile, content_base64: ST.catB64, mode })
+    });
+    const s = res.stats || {};
+    const warnHtml = (res.warnings || []).length ? `<div class="note" style="margin-top:4px">提示：${esc(res.warnings.join('；'))}</div>` : '';
+    $('#cat-import-res').hidden = false;
+    $('#cat-import-res').innerHTML = `<b>热更新成功（已立即生效，无需重启）：</b>读取 ${res.incoming_rows} 条，新增 <b>${res.added}</b> 条、更新 <b>${res.updated}</b> 条；当前物料库共 <b>${s.rows}</b> 条记录（旧库已自动备份为 ${esc(res.backup_file || '无')}）。${warnHtml}`;
+    $('#cat-import-msg').textContent = '';
+    ST.catFile = null; ST.catB64 = null; $('#cat-files').innerHTML = '';
+    await loadMaterialCatalog($('#cat-search-q').value.trim());
+    toast('物料主数据库已热更新生效');
+  } catch (e) {
+    $('#cat-import-msg').textContent = '';
+    toast('导入失败：' + e.message, 'error');
+    btn.disabled = false;
+  }
+};
+$('#btn-cat-search').onclick = () => loadMaterialCatalog($('#cat-search-q').value.trim());
+$('#cat-search-q').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); loadMaterialCatalog($('#cat-search-q').value.trim()); } };
+
+// Login / Register / Change Password / Nav
+function switchAuthTab(tab = 'login') {
+  const canAnyReg = ST.allowProjMgrRegister || ST.pmRegisterEnabled;
+  const target = (tab === 'register' && canAnyReg) ? 'register' : 'login';
+  $('#login-error').hidden = true;
+  $('#reg-error').hidden = true;
+  $$('#auth-tabs button').forEach(b => b.classList.toggle('on', b.dataset.authTab === target));
+  $('#login-form').hidden = (target !== 'login');
+  $('#register-form').hidden = (target !== 'register');
+  $('#auth-card-title').textContent = target === 'register' ? '工号注册' : '账号登录';
+  if (target === 'register') syncRegisterRoleUI();
+}
+$('#reg-role').onchange = () => {
+  $('#reg-code-wrap').hidden = ($('#reg-role').value !== 'pm');
+  if ($('#reg-role').value !== 'pm') $('#reg-invite-code').value = '';
+};
+$$('#auth-tabs button').forEach(b => b.onclick = () => {
+  switchAuthTab(b.dataset.authTab);
+  setTimeout(() => { (b.dataset.authTab === 'register' ? $('#reg-user') : $('#login-user')).focus(); }, 30);
+});
+$$('#app-nav button[data-view]').forEach(b => b.onclick = () => showView(b.dataset.view));
+
+$('#logout-btn').onclick = async () => {
+  await api('/api/logout', { method: 'POST' });
+  ST.lastResult = null;
+  ST.historyItems = [];
+  await loadBootstrap();
+  switchAuthTab('login');
+  showView('guest');
+  toast('已退出登录');
+};
+
+$('#login-form').onsubmit = async e => {
+  e.preventDefault();
+  $('#login-error').hidden = true;
+  try {
+    const res = await api('/api/login', { method: 'POST', body: JSON.stringify({ username: $('#login-user').value.trim(), password: $('#login-pass').value }) });
+    $('#login-pass').value = '';
+    await loadBootstrap();
+    showView(defaultViewForUser());
+    toast(`欢迎回来，${res.user.display_name}`);
+  } catch (err) { $('#login-error').textContent = err.message; $('#login-error').hidden = false; }
+};
+
+$('#register-form').onsubmit = async e => {
+  e.preventDefault();
+  $('#reg-error').hidden = true;
+  const role = $('#reg-role').value || 'proj_mgr';
+  const invite_code = $('#reg-invite-code').value.trim();
+  const username = $('#reg-user').value.trim();
+  const display_name = $('#reg-name').value.trim();
+  const password = $('#reg-pass').value;
+  const pass2 = $('#reg-pass2').value;
+  if (role === 'pm' && !invite_code) {
+    $('#reg-error').textContent = '请输入产品经理注册口令';
+    $('#reg-error').hidden = false;
+    return;
+  }
+  if (!/^[A-Za-z0-9_.-]{2,32}$/.test(username)) {
+    $('#reg-error').textContent = '工号格式不正确，请输入 2~32 位字母或数字（如 EMP001）';
+    $('#reg-error').hidden = false;
+    return;
+  }
+  if (!/^[\u4e00-\u9fa5·]{2,12}$/.test(display_name)) {
+    $('#reg-error').textContent = '真实姓名必须为 2~12 个中文汉字（如：张三）';
+    $('#reg-error').hidden = false;
+    return;
+  }
+  if (password !== pass2) {
+    $('#reg-error').textContent = '两次输入的密码不一致';
+    $('#reg-error').hidden = false;
+    return;
+  }
+  try {
+    const res = await api('/api/register', { method: 'POST', body: JSON.stringify({ role, invite_code, username, display_name, password }) });
+    $('#reg-pass').value = ''; $('#reg-pass2').value = ''; $('#reg-invite-code').value = '';
+    await loadBootstrap();
+    showView(defaultViewForUser());
+    toast(`注册成功，欢迎 ${res.user.display_name}`);
+  } catch (err) { $('#reg-error').textContent = err.message; $('#reg-error').hidden = false; }
+};
+
+$('#pwd-open-btn').onclick = () => {
+  $('#pwd-error').hidden = true;
+  $('#pwd-old').value = ''; $('#pwd-new').value = ''; $('#pwd-new2').value = '';
+  $('#pwd-modal').hidden = false;
+};
+$('#pwd-cancel').onclick = () => { $('#pwd-modal').hidden = true; };
+$('#pwd-form').onsubmit = async e => {
+  e.preventDefault();
+  const old_password = $('#pwd-old').value;
+  const new_password = $('#pwd-new').value;
+  const new2 = $('#pwd-new2').value;
+  if (new_password !== new2) {
+    $('#pwd-error').textContent = '两次输入的新密码不一致';
+    $('#pwd-error').hidden = false;
+    return;
+  }
+  try {
+    await api('/api/me/password', { method: 'POST', body: JSON.stringify({ old_password, new_password }) });
+    $('#pwd-modal').hidden = true;
+    toast('密码修改成功');
+  } catch (err) { $('#pwd-error').textContent = err.message; $('#pwd-error').hidden = false; }
+};
+
+loadBootstrap().then(() => showView(defaultViewForUser()));
+</script>
+</body>
+</html>

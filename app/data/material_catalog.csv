@@ -1,0 +1,16 @@
+cat_code,cat_name,cat_name_en,part_no,desc,model,brand,brand_zh,brand_en
+130805,断路器,Circuit Breaker / ACB / MCCB,10010001,"框架断路器,4000A,3P,抽出式",MVS40N3,施耐德,施耐德,Schneider
+130805,断路器,Circuit Breaker / ACB / MCCB,10010002,"框架断路器,6300A,3P,抽出式",MVS63N3,施耐德,施耐德,Schneider
+130805,断路器,Circuit Breaker / ACB / MCCB,10010003,"框架断路器,4000A,3P,抽出式",ACB-4000A,ABB,ABB,ABB
+130401,接触器,Contactor,10010004,"交流接触器,1140V,2600A",LC1F2600,施耐德,施耐德,Schneider
+130401,接触器,Contactor,10010005,"交流接触器,1140V,2500A",CONT-2500A,ABB,ABB,ABB
+260602,IGBT,IGBT Module,10010006,"IGBT模块,1700V,600A",FF600R17ME4,英飞凌,英飞凌,Infineon
+260602,IGBT,IGBT Module,10010007,"IGBT模块,1700V,600A",IGBT-1700V-600A,富士,富士,Fuji
+252101,开关电源,Switching Power Supply / SMPS,10010008,"导轨开关电源,24VDC,120W",SDR-120-24,明纬,明纬,MeanWell
+252101,开关电源,Switching Power Supply / SMPS,10010009,"导轨开关电源,24VDC,120W",QUINT4-PS/1AC/24DC/5,菲尼克斯,菲尼克斯,Phoenix
+131202,风扇,Fan / Blower,10010010,"离心风扇,230VAC,Φ225mm",R2E225-DEMO-01,Ebmpapst,依必安派特,Ebmpapst
+130101,熔断器,Fuse,10010011,"快速熔断器,1250VAC,630A",FUSE-630A-1250V,Bussmann,巴斯曼,Bussmann
+130305,中间继电器,Intermediate Relay,10010012,"中间继电器,24VDC,2C/O,带指示灯",RELAY-24V-2CO,魏德米勒,魏德米勒,Weidmuller
+130702,防雷器,Surge Protection Device / SPD,10010013,"电涌保护器,1000VAC,40kA",SPD-1000V-40KA,菲尼克斯,菲尼克斯,Phoenix
+130601,微型断路器,Miniature Circuit Breaker / MCB,10010014,"微型断路器,C16,2P",iC65N-C16-2P,施耐德,施耐德,Schneider
+1322,UPS,UPS / Uninterruptible Power Supply,10010015,"工业在线式UPS,2kVA,220VAC",UPS-2KVA-DEMO,伊顿,伊顿,Eaton
