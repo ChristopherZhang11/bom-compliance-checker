@@ -6,7 +6,8 @@
 
 <p align="center">
   <b>AI-Assisted BOM Critical Component Compliance Auditor &amp; Technical Protocol Manager</b><br>
-  Pure Python Stdlib + SQLite · Zero Frontend Build · OpenAI / DeepSeek Compatible LLM · One-Click Redlined Excel Reports
+  <b>100% Local AI &amp; Air-Gapped Ready (Ollama / vLLM / LM Studio / Private DeepSeek)</b><br>
+  Pure Python Stdlib + SQLite · Zero Frontend Build · Sensitive Specs Never Leave Your LAN · One-Click Redlined Excel
 </p>
 
 <p align="center">
@@ -14,9 +15,9 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Local%20AI-Ollama%20%7C%20vLLM%20%7C%20LM%20Studio-0EA5E9?style=flat-square" alt="Local AI Ready">
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+">
   <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
-  <img src="https://img.shields.io/badge/LLM-OpenAI%20%2F%20DeepSeek-412991?style=flat-square" alt="OpenAI / DeepSeek">
   <img src="https://img.shields.io/badge/Frontend-Zero%20Build%20HTML%2FJS-F7DF1E?style=flat-square" alt="Zero Build Frontend">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2EA043?style=flat-square" alt="MIT License"></a>
 </p>
@@ -37,6 +38,7 @@ Simply feeding a raw BOM to an LLM also fails due to **hallucinations, missed ro
 | **`A or B` alternative parts in one BOM cell** | Non-compliant backups slip through | **Bottom-Line Subset Principle**: every candidate alternative must comply, or exact offenders are flagged red |
 | **Multi-level BOM context (`L0 -> L1 -> L2 -> L3`)** | Hard to distinguish sub-assembly roles | Full ancestor-tree parsing separates grid-side / machine-side / chopper components accurately |
 | **Archive evidence & traceability** | Manual Excel highlighting | Exports dual-sheet Excel: **1-to-1 Requirement vs. BOM Summary** + **Redlined Original BOM** |
+| **Data privacy & trade secrets** | Risk of leaking specs to public cloud AI | **100% Local AI Ready**: connect Ollama / vLLM / LM Studio / intranet DeepSeek — **zero data leaves your LAN** |
 
 ---
 
@@ -124,7 +126,18 @@ Open **http://127.0.0.1:8765** in your browser and try the built-in demo in 30 s
 3. Select customer **客户A（示例）** and project **客户A PLAT-A1 示例项目（含 Tier3 强制指定演示）**, then click **开始校核 (Start Audit)**.
 4. Watch the engine catch `ACB-4000A` inside `MVS40N3 或 ACB-4000A` via the Tier 3 override, pass the remaining 4 critical components, and export a redlined Excel report!
 
-> **Note**: LLM configuration is completely optional for BOM auditing. To test AI protocol extraction, configure any OpenAI-compatible endpoint (DeepSeek, OpenAI, local vLLM/Ollama) in **Admin Settings** and upload [`examples/sample_protocol.txt`](examples/sample_protocol.txt).
+> **100% Local AI & Data Privacy (No Cloud API Required!)**:
+> - **BOM auditing runs 100% locally** on the deterministic rule engine (millisecond-level, no internet or LLM needed).
+> - **AI protocol extraction supports local / intranet LLMs** via any OpenAI-compatible `/v1` endpoint—your confidential BOMs and customer technical specifications **never leave your machine or corporate LAN**:
+>
+> | Local / Private AI Runtime | Example `API Base URL` | `API Key` | Example `Model` |
+> | :--- | :--- | :--- | :--- |
+> | **Ollama** (Single PC / Workstation) | `http://127.0.0.1:11434/v1` | *(leave blank or `ollama`)* | `qwen2.5:14b` / `deepseek-r1:14b` |
+> | **LM Studio** (Desktop GUI) | `http://127.0.0.1:1234/v1` | *(leave blank)* | Your loaded local model name |
+> | **vLLM / SGLang / Intranet DeepSeek** | `http://<lan-ip>:8000/v1` | Your internal key *(or blank)* | `DeepSeek-V3` / `Qwen2.5-72B` |
+> | **Cloud OpenAI / DeepSeek** *(optional)* | `https://api.deepseek.com/v1` | `sk-...` | `deepseek-chat` |
+>
+> Configure directly in **Admin Web UI** (no restart required) and test with [`examples/sample_protocol.txt`](examples/sample_protocol.txt).
 
 ---
 
@@ -182,7 +195,16 @@ Open **http://127.0.0.1:8765** in your browser and try the built-in demo in 30 s
 
 ---
 
+## Contact & Custom Requirements
+
+Have a feature request, industry-specific BOM format, ERP integration need, or enterprise customization inquiry? Feel free to reach out:
+
+- **Feature Requests / Bug Reports / Custom Needs**: Open a [GitHub Issue](https://github.com/ChristopherZhang11/super-guacamole/issues/new) describing your industry, BOM layout, or integration goal—I will respond promptly.
+- **General Q&A & Ideas**: Use [GitHub Discussions](https://github.com/ChristopherZhang11/super-guacamole/discussions) or comment in Issues.
+
+---
+
 ## Contributing & License
 
-Issues, feature requests, and pull requests are welcome!  
-Released under the [MIT License](LICENSE).
+If this tool saves your engineering team hours of BOM auditing, please consider giving it a **Star**!  
+Issues, feature requests, and pull requests are welcome. Released under the [MIT License](LICENSE).

@@ -6,7 +6,8 @@
 
 <p align="center">
   <b>面向工业电气 / 电力电子 / 装备制造团队的 AI 辅助 BOM 器件合规校核与技术协议管理系统</b><br>
-  纯 Python 标准库 + SQLite · 零前端构建 · 兼容 OpenAI / DeepSeek 大模型 · 一键导出原表标红归档 Excel
+  <b>全面支持本地 AI 私有化部署（Ollama / vLLM / LM Studio / 企业内网 DeepSeek），敏感协议与 BOM 绝不出内网</b><br>
+  纯 Python 标准库 + SQLite · 零前端构建 · 一键导出原表标红归档 Excel
 </p>
 
 <p align="center">
@@ -14,10 +15,10 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Local%20AI-Ollama%20%7C%20vLLM%20%7C%20LM%20Studio-0EA5E9?style=flat-square" alt="支持本地AI">
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+">
   <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
-  <img src="https://img.shields.io/badge/LLM-OpenAI%20%2F%20DeepSeek-412991?style=flat-square" alt="OpenAI / DeepSeek">
-  <img src="https://img.shields.io/badge/Frontend-Zero%20Build%20HTML%2FJS-F7DF1E?style=flat-square" alt="Zero Build Frontend">
+  <img src="https://img.shields.io/badge/Frontend-Zero%20Build%20HTML%2FJS-F7DF1E?style=flat-square" alt="零前端构建">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2EA043?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -37,6 +38,7 @@
 | **BOM 单元格含“A 或 B”替代料** | 备选替代料越界极易漏网 | **底线子集原则**：所有候选替代料必须全部合规，精准标红指出需剔除项 |
 | **多层级 BOM（`L0 -> L1 -> L2 -> L3`）** | 同类器件难以区分安装位置 | 树形父级路径定位，精准区分网侧/机侧/Chopper 等子模块器件 |
 | **归档留痕与复核报告** | 人工逐行标红整理 Excel | 一键导出双页 Excel：**协议 vs BOM 一一对应汇总页** + **原表标红高亮页** |
+| **研发数据保密安全** | 不敢把涉密 BOM/协议发给公网 AI | **100% 支持本地 AI / 内网私有模型**（Ollama / vLLM / LM Studio / 内网 DeepSeek），**数据全程不出局域网** |
 
 ---
 
@@ -126,7 +128,18 @@ docker compose up -d
 3. 选择客户 **客户A（示例）** 与项目 **客户A PLAT-A1 示例项目（含 Tier3 强制指定演示）**，点击「**开始校核**」。
 4. 即可看到系统精准拦截主断路器替代料 `ACB-4000A`（红色 `不合格（需剔除）`）、放行其余 4 项合规器件，并可一键下载原表标红 Excel！
 
-> **说明**：日常 BOM 校核全程走本地规则引擎，**不配置大模型也能完整运行**。如需体验 AI 解析协议，可在管理员后台配置任意 OpenAI 兼容接口（DeepSeek、本地 vLLM / Ollama 等），再上传 [`examples/sample_protocol.txt`](examples/sample_protocol.txt) 测试。
+> **100% 支持本地 AI 与断网/内网私有化部署（敏感数据绝不出内网！）**：
+> - **日常 BOM 校核完全本地运行**：走确定性规则引擎，毫秒级出结果，**无需联网、无需调用任何大模型**。
+> - **协议 AI 解析直连本地大模型**：只要是 OpenAI 兼容 `/v1` 接口即可无缝接入，在管理员后台填好地址即可热生效，零代码修改：
+>
+> | 本地 / 私有化 AI 引擎 | `API Base URL` 示例 | `API Key` | `模型名称` 示例 |
+> | :--- | :--- | :--- | :--- |
+> | **Ollama**（个人电脑 / 工作站） | `http://127.0.0.1:11434/v1` | *留空或填 `ollama`* | `qwen2.5:14b` / `deepseek-r1:14b` |
+> | **LM Studio**（桌面图形化一键跑） | `http://127.0.0.1:1234/v1` | *留空即可* | 本地已加载的模型名 |
+> | **vLLM / SGLang / 企业内网 DeepSeek** | `http://<内网IP>:8000/v1` | 内网密钥 *（免鉴权可留空）* | `DeepSeek-V3` / `Qwen2.5-72B` |
+> | **公网 DeepSeek / OpenAI** *（可选）* | `https://api.deepseek.com/v1` | `sk-...` | `deepseek-chat` |
+>
+> 配好后点击「测试连通性」秒级验证，即可上传 [`examples/sample_protocol.txt`](examples/sample_protocol.txt) 体验本地 AI 自动解析！
 
 ---
 
@@ -155,7 +168,16 @@ docker compose up -d
 
 ---
 
+## 联系作者与定制需求
+
+如果你在使用过程中遇到问题，或有**行业专属 BOM 格式适配、ERP 系统对接、内网私有化部署或二次定制开发需求**，欢迎随时联系：
+
+- **提需求 / 定制合作 / 问题反馈**：直接提交 [GitHub Issue](https://github.com/ChristopherZhang11/super-guacamole/issues/new)，简要说明你的行业场景、BOM 模板或对接需求，我会及时回复。
+- **交流讨论**：欢迎在仓库 [GitHub Discussions](https://github.com/ChristopherZhang11/super-guacamole/discussions) 或 Issues 留言交流。
+
+---
+
 ## 参与贡献与开源协议
 
-欢迎提 Issue、PR 或 Star 支持！  
-本项目基于 [MIT License](LICENSE) 开源。
+如果这个工具帮你的团队省下了大量 BOM 核对时间，欢迎点个 **Star** 支持！  
+欢迎提 Issue 或 PR，本项目基于 [MIT License](LICENSE) 开源。
