@@ -168,12 +168,21 @@ docker compose up -d
 
 ---
 
-## 联系作者与定制需求
+## 定制开发与联系作者
 
-如果你在使用过程中遇到问题，或有**行业专属 BOM 格式适配、ERP 系统对接、内网私有化部署或二次定制开发需求**，欢迎随时联系：
+本系统核心框架基于 MIT 协议永久免费开源。如果你的企业或研发团队有**深度适配或私有化落地需求**，也支持承接定制开发与技术支持：
 
-- **提需求 / 定制合作 / 问题反馈**：直接提交 [GitHub Issue](https://github.com/ChristopherZhang11/super-guacamole/issues/new)，简要说明你的行业场景、BOM 模板或对接需求，我会及时回复。
-- **交流讨论**：欢迎在仓库 [GitHub Discussions](https://github.com/ChristopherZhang11/super-guacamole/discussions) 或 Issues 留言交流。
+- **行业专属 BOM 与规则引擎适配**：定制企业内部 BOM 格式解析、专属器件分类与豁免规则、电气参数自动校验与定制化归档 Excel/PDF 报告。
+- **ERP / PLM / OA 系统深度集成**：对接企业物料主数据自动同步、企业单点登录（SSO / 企微 / 钉钉）与归档审批流。
+- **本地 AI / 断网内网私有化部署**：协助部署与调优 Ollama / vLLM / 企业内网 DeepSeek 或 Qwen 模型，保障涉密协议与 BOM 全程不出内网。
+
+### 联系方式
+- **功能建议与问题反馈**：欢迎直接提交 [GitHub Issue](https://github.com/ChristopherZhang11/super-guacamole/issues/new) 或在 [GitHub Discussions](https://github.com/ChristopherZhang11/super-guacamole/discussions) 交流。
+- **定制开发 / 私有化部署 / 行业交流（微信）**：扫码添加作者微信，**添加时请备注 `GitHub BOM`** 以便快速通过：
+
+<p align="left">
+  <img src="docs/images/wechat-qr.jpg" alt="作者微信二维码" width="200">
+</p>
 
 ---
 

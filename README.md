@@ -195,12 +195,21 @@ Open **http://127.0.0.1:8765** in your browser and try the built-in demo in 30 s
 
 ---
 
-## Contact & Custom Requirements
+## Custom Development & Contact
 
-Have a feature request, industry-specific BOM format, ERP integration need, or enterprise customization inquiry? Feel free to reach out:
+This core framework is 100% free and open-source under the MIT License. If your engineering or manufacturing team needs **tailored customization or private deployment support**, custom development is available:
 
-- **Feature Requests / Bug Reports / Custom Needs**: Open a [GitHub Issue](https://github.com/ChristopherZhang11/super-guacamole/issues/new) describing your industry, BOM layout, or integration goal—I will respond promptly.
-- **General Q&A & Ideas**: Use [GitHub Discussions](https://github.com/ChristopherZhang11/super-guacamole/discussions) or comment in Issues.
+- **Industry-Specific BOM & Rule Engine Adaptation**: Custom multi-level BOM templates, component taxonomy locators, parameter validation rules, and branded Excel/PDF archive reports.
+- **ERP / PLM / OA Integration**: Automated material master sync, SSO login integration, and workflow/approval hooks.
+- **Local AI / Air-Gapped Private Deployment**: Turnkey deployment & prompt/accuracy tuning with Ollama, vLLM, or intranet DeepSeek/Qwen models so zero proprietary data leaves your LAN.
+
+### How to Reach Me
+- **Feature Requests & Bug Reports**: Open a [GitHub Issue](https://github.com/ChristopherZhang11/super-guacamole/issues/new) or join [GitHub Discussions](https://github.com/ChristopherZhang11/super-guacamole/discussions).
+- **Custom Development / Enterprise Collaboration (WeChat)**: Scan the QR code below and note **`GitHub BOM`** when adding:
+
+<p align="left">
+  <img src="docs/images/wechat-qr.jpg" alt="WeChat Contact QR Code" width="200">
+</p>
 
 ---
 
