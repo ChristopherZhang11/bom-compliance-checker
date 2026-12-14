@@ -1,0 +1,23 @@
+# 示例客户技术协议（脱敏演示 / Sample Technical Protocol Excerpt）
+
+项目平台 / Platform: PLAT-A1 (5.0MW Air-Cooled) & PLAT-A2 (10.0MW Liquid-Cooled)
+版本 / Version: v1.0
+
+一、关键器件品牌与型号要求（Key Component Requirements）
+1. 主断路器（Main Circuit Breaker）
+   - PLAT-A1：允许型号 MVS40N3（施耐德）、ACB-4000A（ABB）
+   - PLAT-A2：允许型号 MVS63N3（施耐德）、ACB-6300A（ABB）
+2. 并网接触器（Grid Contactor）
+   - 允许型号：LC1F2600（施耐德）、CONT-2500A（ABB）
+3. IGBT 模块（IGBT Module）
+   - 允许型号：FF600R17ME4（英飞凌）、IGBT-1700V-600A（富士）
+   - 允许品牌：英飞凌、富士、赛米控
+4. 开关电源（24VDC SMPS）
+   - 允许型号：SDR-120-24（明纬）、QUINT4-PS/1AC/24DC/5（菲尼克斯）
+5. 散热风扇（Cooling Fan）
+   - 允许型号：R2E225-DEMO-01（Ebmpapst）
+
+二、项目级强制指定示例（Tier 3 Project Override Email Example）
+发件人：客户A 项目工程部
+主题：PLAT-A1 示例项目主断路器单一指定确认
+正文：本项目（客户A PLAT-A1 示例项目）主断路器请统一采用施耐德 MVS40N3，不得使用其他替代品牌型号。

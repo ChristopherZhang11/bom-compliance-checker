@@ -1,0 +1,17 @@
+services:
+  bom-checker:
+    build: .
+    container_name: bom-compliance-checker
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - BOMCHECK_HOST=0.0.0.0
+      - BOMCHECK_PORT=8765
+      # Optional: configure any OpenAI-compatible LLM endpoint (or configure in Admin Web UI)
+      # - DEEPSEEK_BASE_URL=https://api.deepseek.com/v1
+      # - DEEPSEEK_API_KEY=sk-your-key
+      # - DEEPSEEK_MODEL=deepseek-chat
+      - PM_REGISTER_CODE=PM2026
+    restart: unless-stopped
