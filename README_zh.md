@@ -162,12 +162,7 @@ docker compose up -d
 如果这个小工具帮你的团队省下了大量 BOM 核对时间，欢迎点个 **Star** 支持！
 
 - **问题反馈与需求建议**：[GitHub Issues](https://github.com/ChristopherZhang11/bom-compliance-checker/issues/new) · [GitHub Discussions](https://github.com/ChristopherZhang11/bom-compliance-checker/discussions)
-- **邮箱**：[chris19960307@gmail.com](mailto:chris19960307@gmail.com) *（行业适配、私有化部署或技术交流）*
-- **微信** *（添加请备注 `GitHub BOM`）*：
-
-<p align="left">
-  <img src="docs/images/wechat-qr.jpg" alt="作者微信二维码" width="150">
-</p>
+- **邮箱**：[chris19960307@gmail.com](mailto:chris19960307@gmail.com)
 
 ## 开源协议
 

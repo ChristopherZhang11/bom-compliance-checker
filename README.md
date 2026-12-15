@@ -162,12 +162,7 @@ Try uploading [`examples/sample_protocol.txt`](examples/sample_protocol.txt) rig
 If this tool saves your engineering team hours of BOM checking, a **Star** is always appreciated!
 
 - **Issues & Feature Requests**: [GitHub Issues](https://github.com/ChristopherZhang11/bom-compliance-checker/issues/new) · [GitHub Discussions](https://github.com/ChristopherZhang11/bom-compliance-checker/discussions)
-- **Email**: [chris19960307@gmail.com](mailto:chris19960307@gmail.com) *(industry adaptation, private deployment, or collaboration)*
-- **WeChat** *(note `GitHub BOM` when adding)*:
-
-<p align="left">
-  <img src="docs/images/wechat-qr.jpg" alt="WeChat Contact" width="150">
-</p>
+- **Email**: [chris19960307@gmail.com](mailto:chris19960307@gmail.com)
 
 ## License
 
