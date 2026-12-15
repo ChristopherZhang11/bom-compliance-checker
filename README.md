@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Local%20AI-Ollama%20%7C%20LM%20Studio%20%7C%20vLLM%20%7C%20DeepSeek-0EA5E9?style=flat-square" alt="Local AI Ready">
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+">
   <img src="https://img.shields.io/badge/Deps-Only%202%20Packages-10B981?style=flat-square" alt="Only 2 Dependencies">
+  <img src="https://img.shields.io/badge/UI-Bilingual%20EN%20%2F%20%E4%B8%AD%E6%96%87-8B5CF6?style=flat-square" alt="Bilingual UI">
   <img src="https://img.shields.io/badge/Frontend-Zero%20Build%20HTML%2FJS-F59E0B?style=flat-square" alt="Zero Build Frontend">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2EA043?style=flat-square" alt="MIT License"></a>
 </p>
@@ -41,14 +42,14 @@ Feeding raw BOM spreadsheets directly to an LLM fails in real engineering workfl
 Drop [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) to immediately catch non-compliant alternative `ACB-4000A` inside `MVS40N3 或 ACB-4000A` via a Tier 3 project override, pass the remaining components, and export a dual-sheet redlined Excel report:
 
 <p align="center">
-  <img src="docs/images/ui-check-result.png" alt="BOM Check Result Screenshot" width="96%">
+  <img src="docs/images/ui-check-result-en.png" alt="BOM Check Result Screenshot (English UI)" width="96%">
 </p>
 
 ### 2. Multi-Protocol Versioning & Tier 3 Overrides
-Manage multiple active platform protocols per customer, review AI-extracted rules online, and maintain project-level forced overrides:
+Manage multiple active platform protocols per customer, review AI-extracted rules online, and maintain project-level forced overrides (click **`EN / 中文`** at top-right anytime to switch UI language):
 
 <p align="center">
-  <img src="docs/images/ui-agreements.png" alt="Protocol and Project Management Screenshot" width="96%">
+  <img src="docs/images/ui-agreements-en.png" alt="Protocol and Project Management Screenshot (English UI)" width="96%">
 </p>
 
 ---
@@ -106,11 +107,11 @@ python run_server.py
 docker compose up -d
 ```
 
-Open **http://127.0.0.1:8765** and test in 30 seconds:
+Open **http://127.0.0.1:8765** *(auto-detects browser language; click **`EN / 中文`** at top-right anytime, or append `?lang=en`)* and test in 30 seconds:
 1. Sign in with the demo admin account: `admin` / `admin123` *(change immediately in production)*.
-2. Drag and drop [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) onto the **BOM 校核** tab.
-3. Select **客户A（示例）** → **客户A PLAT-A1 示例项目（含 Tier3 强制指定演示）** → click **开始校核**.
-4. Inspect the redlined Tier 3 catch and click **导出标红 Excel** to download the archive-ready spreadsheet.
+2. Drag and drop [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) onto the **BOM Audit** tab.
+3. Select **Customer A (Demo)** → **Customer A PLAT-A1 Demo Project (Tier 3 Override)** → click **Run Compliance Audit**.
+4. Inspect the redlined Tier 3 catch and click **Export Redlined Excel** to download the archive-ready spreadsheet.
 
 ---
 

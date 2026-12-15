@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Local%20AI-Ollama%20%7C%20LM%20Studio%20%7C%20vLLM%20%7C%20DeepSeek-0EA5E9?style=flat-square" alt="支持本地AI">
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+">
   <img src="https://img.shields.io/badge/依赖-仅%202%20个纯Python包-10B981?style=flat-square" alt="极简依赖">
+  <img src="https://img.shields.io/badge/界面-中英双语一键切换-8B5CF6?style=flat-square" alt="中英双语界面">
   <img src="https://img.shields.io/badge/前端-零构建单文件-F59E0B?style=flat-square" alt="零前端构建">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2EA043?style=flat-square" alt="MIT License"></a>
 </p>
@@ -106,7 +107,7 @@ python run_server.py
 docker compose up -d
 ```
 
-浏览器打开 **http://127.0.0.1:8765**，30 秒跑通完整闭环：
+浏览器打开 **http://127.0.0.1:8765**（支持右上角 **`EN / 中文`** 一键切换界面语言，亦自动识别浏览器语言），30 秒跑通完整闭环：
 1. 使用演示管理员账号登录：`admin` / `admin123` *（生产环境请立即修改密码）*。
 2. 在「**BOM 校核**」页，拖入脱敏样例 [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx)。
 3. 选择 **客户A（示例）** → **客户A PLAT-A1 示例项目（含 Tier3 强制指定演示）** → 点击「**开始校核**」。

@@ -176,6 +176,7 @@ tbody tr.row-gray td.seq{background:#f8fafc}
   <span class="ver">v2.0 · Open Source</span>
   <span class="spacer"></span>
   <span class="who" id="who" hidden>—</span>
+  <button class="hdr-btn" id="lang-toggle-btn" type="button" title="Switch Language / 切换语言">EN</button>
   <button class="hdr-btn" id="pwd-open-btn" type="button" hidden>修改密码</button>
   <button class="hdr-btn" id="logout-btn" type="button" hidden>退出登录</button>
 </header>
@@ -1963,6 +1964,392 @@ $('#pwd-form').onsubmit = async e => {
 };
 
 loadBootstrap().then(() => showView(defaultViewForUser()));
+
+// ================= Bilingual UI Switcher (中文 / English) =================
+(function initBilingualI18n() {
+  const EXACT_EN = {
+    'BOM 校核系统': 'BOM Compliance Checker',
+    'BOM 关键器件归档校核系统 v2.0': 'BOM Compliance Checker v2.0',
+    '修改密码': 'Password',
+    '退出登录': 'Sign Out',
+    'BOM 校核': 'BOM Audit',
+    '校核结果': 'Audit Result',
+    '校核历史': 'History',
+    '管理': 'Admin',
+    '需求上传': 'Protocol Upload',
+    '协议与项目管理': 'Protocols & Projects',
+    '客户与资料库': 'Catalog & Settings',
+    '账号登录': 'Sign In',
+    '工号注册': 'Register',
+    '工号': 'User ID',
+    '密码': 'Password',
+    '登 录': 'Sign In',
+    '身份类型': 'Role',
+    '项目经理': 'Project Manager',
+    '产品经理': 'Product Manager',
+    '系统管理员': 'Admin',
+    '产品经理注册口令': 'PM Invite Code',
+    '真实姓名（中文）': 'Full Name',
+    '设置密码（至少 4 位）': 'Password (min 4 chars)',
+    '确认密码': 'Confirm Password',
+    '注册并登录': 'Register & Sign In',
+    '修改登录密码': 'Change Password',
+    '原密码': 'Current Password',
+    '新密码（至少 4 位）': 'New Password (min 4 chars)',
+    '确认新密码': 'Confirm New Password',
+    '取消': 'Cancel',
+    '确认修改': 'Save',
+    '关闭': 'Close',
+    '保存': 'Save',
+    '保存修改': 'Save Changes',
+    '保存项目': 'Save Project',
+    '编辑': 'Edit',
+    '删除': 'Delete',
+    '刷新': 'Refresh',
+    '重置': 'Reset',
+    '上传 BOM': 'Upload BOM',
+    '拖入后自动识别客户、整机功率与机型，支持 .xlsx / .xlsm': 'Auto-detects customer, power rating & model (.xlsx / .xlsm)',
+    '把 BOM Excel 文件拖到这里，或点击选择': 'Drop BOM Excel file here, or click to browse',
+    '底线原则：BOM 物料（含“或”替代料）必须全部落在要求范围内，超出项自动标红提示剔除': 'Bottom-line subset rule: 100% of alternatives ("A or B") must comply; out-of-spec items are flagged red.',
+    '选择客户与项目': 'Select Customer & Project',
+    '优先级：项目强制指定 > 机型技术协议 > 客户通用白名单': 'Priority: Project Override (Tier 3) > Platform Protocol (Tier 2) > Customer Whitelist (Tier 1)',
+    '客户': 'Customer',
+    '项目': 'Project',
+    '开始校核': 'Run Compliance Audit',
+    '请先上传 BOM 并选择客户与项目': 'Upload a BOM file and select customer & project',
+    '当前项目生效规则（二次校对）': 'Effective Project Rules (Review)',
+    '在线校对 / 编辑规则': 'Edit / Review Rules',
+    '请先在「BOM 校核」页上传 BOM 并开始校核。': 'Please upload a BOM and run an audit in the "BOM Audit" tab first.',
+    '校核历史台账': 'Audit History',
+    '仅展示您本人的 BOM 校核历史与结论，支持查看明细与下载标红报告': 'Shows your BOM audit history, detailed findings, and redlined Excel downloads',
+    '仅看我的记录': 'My records only',
+    '时间': 'Timestamp',
+    '校核人': 'Auditor',
+    '客户 / 项目': 'Customer / Project',
+    'BOM 文件': 'BOM File',
+    '识别机型': 'Detected Model',
+    '归档结论': 'Archive Verdict',
+    '不合格 / 需确认 / 复核 / 合格': 'FAIL / COND / REVIEW / PASS',
+    '操作与标红报告': 'Actions & Redlined Report',
+    '查看摘要': 'Inspect',
+    '查看校核结果': 'View Audit Result',
+    '导出标红 Excel': 'Export Redlined Excel',
+    '下载标红 Excel': 'Download Redlined Excel',
+    '仅在线查看 · 不可下载': 'View Only · Download Restricted',
+    '不可下载 BOM': 'BOM Download Restricted',
+    '可归档': 'Ready to Archive',
+    '不可归档': 'Blocked',
+    '可归档：未发现超协议/强制指定物料': 'Ready to Archive: All checked components comply with active rules',
+    '不合格（需剔除）': 'FAIL (Remove)',
+    '需甲方确认': 'Conditional',
+    '需人工复核': 'Manual Review',
+    '合格': 'PASS',
+    '不做校验': 'Exempt',
+    '未检出': 'Unmatched',
+    '序号': '#',
+    '协议/项目要求': 'Protocol / Project Requirement',
+    'BOM 校核结果（与协议规则一一对应）': 'BOM Audit Result (1-to-1 Rule Mapping)',
+    '器件描述': 'Component',
+    '厂家': 'Brand',
+    '型号': 'Model',
+    '结论': 'Verdict',
+    'BOM行号': 'BOM Row',
+    '物料编码': 'Part No.',
+    'BOM 厂家型号': 'BOM Model',
+    '需剔除/说明': 'Findings / Action',
+    '判定依据': 'Rule Source',
+    '请选择客户': 'Select Customer',
+    '请选择项目': 'Select Project',
+    '允许厂家': 'Allowed Brands',
+    '规则来源': 'Rule Source',
+    '校核完成': 'Audit completed',
+    '当前：系统管理员（系统管理员）': 'Signed in: Admin',
+    '欢迎回来，系统管理员': 'Welcome back, Admin',
+    '无匹配项': 'No matching items',
+    '（仅限厂家）': '(Brand-only)',
+    '所有候选型号均在要求范围内': 'All candidate models comply with allowed list',
+    '拖拽上传协议 / 器件清单': 'Upload Protocol / Component List',
+    '支持 PDF / Excel / Word / TXT / JSON；拖入后暂存待绑定，不自动发布': 'Supports PDF / Excel / Word / TXT / JSON; staged for binding before publish',
+    '把技术协议、器件管控清单或邮件文件直接拖到这里': 'Drop technical protocol, component list, or email file here',
+    '拖入文件后，请在下方填写归属客户、项目和版本号进行绑定，再点击最下方「解析并发布」生效': 'Bind customer, project & version below, then click "Extract & Publish"',
+    '绑定归属信息与版本': 'Bind Metadata & Version',
+    '填写完整后点击下方「解析并发布」': 'Complete fields below and click "Extract & Publish"',
+    '所属客户': 'Customer',
+    '文档类型': 'Document Type',
+    '机型技术协议（Tier 2）': 'Platform Protocol (Tier 2)',
+    '单客户支持多份不同平台协议共存': 'Multiple platform protocols per customer',
+    '客户通用白名单（Tier 1）': 'Customer Whitelist (Tier 1)',
+    '客户级通用底线白名单': 'Baseline customer-wide whitelist',
+    '项目强制指定（Tier 3 最高）': 'Project Override (Tier 3 Highest)',
+    '邮件/变更单强制指定，覆盖协议与白名单': 'Email/ECO override superseding protocols',
+    '协议标识': 'Protocol Key',
+    '归属项目': 'Project',
+    '版本': 'Version',
+    '备注': 'Notes',
+    '或粘贴邮件正文': 'Or Paste Email / Text',
+    '解析并发布': 'Extract & Publish',
+    '点击后将绑定上方文件与归属信息，调用已配置的 LLM API 解析并发布生效': 'Parses with configured Local/Cloud LLM API and publishes rules',
+    '解析规则二次校对': 'Review Extracted Rules',
+    '+ 新增规则': '+ Add Rule',
+    '保存校对结果': 'Save Reviewed Rules',
+    '前往协议与项目管理': 'Go to Protocols & Projects',
+    '全部客户': 'All Customers',
+    '全部机型 / 协议标识': 'All Models / Keys',
+    '仅看最新版': 'Latest only',
+    '+ 新增项目': '+ New Project',
+    '协议与白名单列表': 'Protocols & Whitelists',
+    '规则条目明细': 'Rule Entries',
+    '删除当前协议版本': 'Delete Version',
+    '最新版': 'Latest',
+    '历史版': 'Archive',
+    '类别': 'Category',
+    '允许型号': 'Allowed Models',
+    '允许品牌': 'Allowed Brands',
+    '需甲方同意': 'Conditional',
+    '协议电气参数（仅参考）': 'Electrical Specs (Ref)',
+    '条款': 'Clause',
+    '仅参数': 'Spec Only',
+    '项目档案与强制指定（Tier 3）': 'Projects & Tier 3 Forced Overrides',
+    '账号与权限管理': 'Users & RBAC Management',
+    '仅系统管理员可见': 'Admin only',
+    '允许项目经理自助注册': 'Allow Project Manager self-registration',
+    '产品经理注册口令：': 'PM Invite Code:',
+    '+ 新增账号': '+ Add User',
+    '批量建号': 'Batch Create',
+    '确认批量创建': 'Create Batch',
+    '工号 / 账号': 'User ID',
+    '姓名': 'Name',
+    '角色': 'Role',
+    '协议 / 校核数': 'Protocols / Audits',
+    '状态': 'Status',
+    '操作': 'Actions',
+    '启用': 'Active',
+    '已停用': 'Disabled',
+    'OpenAI 兼容 LLM API 接口配置': 'OpenAI-Compatible Local / Cloud LLM API',
+    'API Key（密钥）': 'API Key',
+    '模型名称': 'Model Name',
+    '保存接口配置': 'Save API Config',
+    '测试连通性': 'Test Connection',
+    '物料主数据库（编码 / 厂家 / 型号热更新）': 'ERP Material Master Catalog (Hot-Reload)',
+    '导出当前物料库 CSV': 'Export Catalog CSV',
+    '把包含「物料编码、厂家、厂家型号」的 Excel (.xlsx/.xlsm) 或 CSV 拖到这里，或点击选择': 'Drop ERP Material Catalog (.xlsx / .xlsm / .csv) here to hot-reload',
+    '增量合并更新（推荐：保留老数据，新增/覆盖变更项）': 'Incremental Merge (Recommended: keep existing & upsert)',
+    '全量覆盖替换（用新表整体替换物料库）': 'Full Replace (Overwrite entire catalog)',
+    '立即上传并热更新': 'Upload & Hot-Reload',
+    '查询物料库': 'Search Catalog',
+    '分类': 'Category',
+    '厂家型号': 'Model',
+    '物料描述': 'Description',
+    '客户词表管理': 'Customer Directory',
+    '仅系统管理员可新增、修改与删除客户，BOM 自动识别立即同步': 'Admin-managed customer list synced to BOM auto-detection',
+    '+ 新增客户并入库': '+ Add Customer',
+    '客户名称': 'Customer Name',
+    'BOM 识别代码': 'BOM Code',
+    '编辑账号': 'Edit User',
+    '角色权限': 'Role',
+    '重置密码（留空则不修改）': 'Reset Password (optional)',
+    '账号启用状态': 'Account Active',
+    '编辑客户信息': 'Edit Customer',
+    '编辑项目': 'Edit Project',
+    '项目名称': 'Project Name',
+    '指定机型（选填，留空则按 BOM 自动识别）': 'Model Code (optional; auto-detected if blank)',
+    '项目强制指定（Tier 3）': 'Project Overrides (Tier 3)',
+    // Demo data & standard component categories
+    '主断路器': 'Main Circuit Breaker',
+    '并网接触器': 'Grid Contactor',
+    '开关电源': 'SMPS (24VDC)',
+    '风机/风扇': 'Cooling Fan',
+    '施耐德': 'Schneider',
+    '施耐德 / ABB': 'Schneider / ABB',
+    '英飞凌 / 富士 / 赛米控': 'Infineon / Fuji / Semikron',
+    '明纬 / 菲尼克斯': 'MeanWell / Phoenix',
+    '客户A（示例）': 'Customer A (Demo)',
+    '客户B（示例）': 'Customer B (Demo)',
+    '客户A 通用平台关键器件技术协议（脱敏示例）': 'Customer A Platform Component Protocol (Demo)',
+    '客户A PLAT-A1 示例项目（含 Tier3 强制指定演示）': 'Customer A PLAT-A1 Demo Project (with Tier 3 Override)',
+    '用于演示：项目级强制指定（Tier 3）优先于技术协议（Tier 2）生效': 'Demo: Project-level Tier 3 override supersedes Tier 2 protocol',
+    '示例表 1.1': 'Table 1.1',
+    '示例表 1.2': 'Table 1.2',
+    '示例表 2.1': 'Table 2.1',
+    '示例表 3.1': 'Table 3.1',
+    '示例表 4.1': 'Table 4.1',
+    '示例表 5.1': 'Table 5.1',
+  };
+
+  const PH_EN = {
+    '请输入工号': 'Enter User ID (e.g. admin)',
+    '请输入密码': 'Enter password',
+    '如：EMP001': 'e.g. EMP001',
+    '请输入中文姓名，如：张三': 'Enter full name',
+    '请设置登录密码': 'Set password (min 4 chars)',
+    '请再次输入密码': 'Re-enter password',
+    '请输入内部注册口令': 'Enter PM invite code',
+    '搜索机型、协议名或项目名...': 'Search model, protocol, or project...',
+    '如：CA-DEMO-01（同标识更新版本，不同平台填不同标识）': 'e.g. CA-DEMO-01 (same key updates version)',
+    '必填：下拉选择已有项目绑定，或输入新项目名自动创建': 'Select existing project or type new project name',
+    '如：F 版、V2、2026-11 变更单': 'e.g. v1.0, Rev B, ECO-2026',
+    '选填：如邮件日期或变更说明': 'Optional: email date or ECO note',
+    '若未上传文件，可直接粘贴客户邮件要求正文...': 'Or paste customer requirement email text directly...',
+    '例如：https://api.deepseek.com/v1 或 http://localhost:8000/v1': 'e.g. http://127.0.0.1:11434/v1 (Ollama) or https://api.deepseek.com/v1',
+    'sk-...（若本地免鉴权可留空）': 'sk-... (leave blank for local Ollama / LM Studio)',
+    '如：DeepSeek-V3 / deepseek-chat': 'e.g. qwen2.5:14b / deepseek-r1:14b / deepseek-chat',
+    '搜索物料库验证是否生效：输入编码、厂家或型号（如 10010001 / 施耐德 / MVS40）': 'Search catalog by part no., brand, or model (e.g. 10010001 / Schneider / MVS40)',
+    '新增客户名称（如：客户C）': 'Customer name (e.g. Customer C)',
+    '客户代码（如：CC）': 'Code (e.g. CC)',
+  };
+
+  const REGEX_EN = [
+    [/^当前：(.+?)（系统管理员）$/, 'Signed in: $1 (Admin)'],
+    [/^当前：(.+?)（项目经理）$/, 'Signed in: $1 (Project Manager)'],
+    [/^当前：(.+?)（产品经理）$/, 'Signed in: $1 (Product Manager)'],
+    [/^不可归档：发现 (\d+) 项不合格物料，必须剔除$/, 'Blocked from Archive: $1 non-compliant item(s) must be removed'],
+    [/^第 (\d+) 行$/, 'Row $1'],
+    [/^共 (\d+) 条$/, '$1 total'],
+    [/^共 (\d+) 个项目$/, '$1 project(s)'],
+    [/^全部 \((\d+)\)$/, 'All ($1)'],
+    [/^不合格\/需剔除 \((\d+)\)$/, 'FAIL / Remove ($1)'],
+    [/^需甲方确认 \((\d+)\)$/, 'Conditional ($1)'],
+    [/^需人工复核 \((\d+)\)$/, 'Review ($1)'],
+    [/^合格 \((\d+)\)$/, 'PASS ($1)'],
+    [/^不做校验 \((\d+)\)$/, 'Exempt ($1)'],
+    [/^未检出 \((\d+)\)$/, 'Unmatched ($1)'],
+    [/^强制指定 \((\d+)\)$/, 'Overrides ($1)'],
+    [/^最新校核:不合格(\d+)$/, 'Latest Check: $1 FAIL'],
+    [/^最新校核:可归档$/, 'Latest Check: PASS'],
+    [/^最新版 · (.+)$/, 'Latest · $1'],
+    [/^历史版本 · (.+)$/, 'Archived · $1'],
+    [/^BOM 校核结果详情 — (.+)$/, 'BOM Audit Details — $1'],
+    [/^当前已加载 (\d+) 条物料（(\d+) 个编码 · (\d+) 个品牌）$/, 'Loaded $1 catalog entries ($2 part nos. · $3 brands)'],
+  ];
+
+  const REPLACE_EN = [
+    ['[项目强制指定] 示例项目变更单：该项目主断路器单一指定施耐德 MVS40N3', '[Tier 3 Override] Demo ECO: Main breaker restricted to Schneider MVS40N3'],
+    ['[项目强制指定]', '[Tier 3 Override]'],
+    ['[机型技术协议]', '[Tier 2 Protocol]'],
+    ['[客户白名单]', '[Tier 1 Whitelist]'],
+    ['客户A 通用平台关键器件技术协议（脱敏示例）', 'Customer A Platform Protocol (Demo)'],
+    ['客户A PLAT-A1 示例项目（含 Tier3 强制指定演示）', 'Customer A PLAT-A1 Demo Project (Tier 3 Override)'],
+    ['客户A（示例）', 'Customer A (Demo)'],
+    ['客户B（示例）', 'Customer B (Demo)'],
+    ['示例表 ', 'Table '],
+    ['含不在要求范围内的物料，必须剔除：', 'Out-of-spec item(s) must be removed: '],
+    ['（保留项：', ' (Kept: '],
+    ['（品牌:', ' (Brand: '],
+    ['（品牌-', ' (Brand: '],
+    ['施耐德', 'Schneider'],
+    ['英飞凌', 'Infineon'],
+    ['菲尼克斯', 'Phoenix'],
+    ['明纬', 'MeanWell'],
+    ['赛米控', 'Semikron'],
+    ['富士', 'Fuji'],
+    ['校核人：系统管理员', 'Auditor: Admin'],
+    ['校核人：', 'Auditor: '],
+    ['按项目登记机型：', 'Project Model: '],
+    ['最新校核：', 'Latest Check: '],
+    ['项目：', 'Project: '],
+    ['客户：', 'Customer: '],
+    ['绑定协议：', 'Bound Protocols: '],
+    ['强制指定：', 'Overrides: '],
+    ['备注：用于演示：项目级强制指定（Tier 3）优先于技术协议（Tier 2）生效', 'Note: Demo showing Tier 3 project override supersedes Tier 2 protocol'],
+    ['备注：', 'Note: '],
+    [' · 标识 ', ' · Key '],
+    ['条规则', ' rules'],
+    [' 条', ''],
+    ['不合格 ', 'FAIL '],
+    ['/ 需确认 ', '/ COND '],
+    ['/ 复核 ', '/ REV '],
+    ['/ 合格 ', '/ PASS '],
+    ['欢迎回来，', 'Welcome back, '],
+    ['系统管理员', 'Admin'],
+    ['（', ' ('],
+    ['）', ')'],
+    ['提示：账号登录后将保持', 'Tip: Sessions stay '],
+    ['永久在线', 'signed in permanently'],
+    ['，无需重复登录；如需切换账号请点击右上角「退出登录」。', '; use "Sign Out" at top-right to switch accounts.'],
+  ];
+
+  function translateStr(s) {
+    if (!s || !/[\u4e00-\u9fa5]/.test(s)) return s;
+    const trimmed = s.trim();
+    if (EXACT_EN[trimmed]) return s.replace(trimmed, EXACT_EN[trimmed]);
+    for (const [rx, rep] of REGEX_EN) {
+      if (rx.test(trimmed)) return s.replace(trimmed, trimmed.replace(rx, rep));
+    }
+    let out = s;
+    for (const [k, v] of REPLACE_EN) {
+      if (out.includes(k)) out = out.split(k).join(v);
+    }
+    return out;
+  }
+
+  const origText = new WeakMap();
+  const origAttr = new WeakMap();
+  let curLang = 'zh';
+  let applying = false;
+
+  function detectInitialLang() {
+    const qp = new URLSearchParams(location.search).get('lang');
+    if (qp === 'en' || qp === 'zh') return qp;
+    const saved = localStorage.getItem('bomcheck_lang');
+    if (saved === 'en' || saved === 'zh') return saved;
+    return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  }
+
+  function applyTree(root, lang) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const p = node.parentElement;
+      if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') continue;
+      if (p.id === 'lang-toggle-btn') continue;
+      if (!origText.has(node)) {
+        if (lang === 'en' || /[\u4e00-\u9fa5]/.test(node.nodeValue || '')) {
+          origText.set(node, node.nodeValue);
+        }
+      }
+      const base = origText.has(node) ? origText.get(node) : node.nodeValue;
+      const target = lang === 'en' ? translateStr(base) : base;
+      if (node.nodeValue !== target) node.nodeValue = target;
+    }
+    const els = root.querySelectorAll ? root.querySelectorAll('input[placeholder], textarea[placeholder], option') : [];
+    els.forEach(el => {
+      if (el.tagName === 'OPTION') {
+        if (!origText.has(el)) origText.set(el, el.textContent);
+        const base = origText.get(el);
+        const target = lang === 'en' ? translateStr(base) : base;
+        if (el.textContent !== target) el.textContent = target;
+      } else {
+        if (!origAttr.has(el)) origAttr.set(el, el.getAttribute('placeholder') || '');
+        const base = origAttr.get(el);
+        const target = lang === 'en' ? (PH_EN[base] || translateStr(base)) : base;
+        if (el.getAttribute('placeholder') !== target) el.setAttribute('placeholder', target);
+      }
+    });
+  }
+
+  function setLang(lang) {
+    curLang = lang === 'en' ? 'en' : 'zh';
+    localStorage.setItem('bomcheck_lang', curLang);
+    document.documentElement.lang = curLang === 'en' ? 'en' : 'zh-CN';
+    document.title = curLang === 'en' ? 'BOM Compliance Checker v2.0' : 'BOM 关键器件归档校核系统 v2.0';
+    const btn = $('#lang-toggle-btn');
+    if (btn) btn.textContent = curLang === 'en' ? '中文' : 'EN';
+    applying = true;
+    try { applyTree(document.body, curLang); } finally { applying = false; }
+  }
+
+  const obs = new MutationObserver(() => {
+    if (applying || curLang !== 'en') return;
+    applying = true;
+    try { applyTree(document.body, 'en'); } finally { applying = false; }
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+  const toggleBtn = $('#lang-toggle-btn');
+  if (toggleBtn) toggleBtn.onclick = () => setLang(curLang === 'en' ? 'zh' : 'en');
+  setLang(detectInitialLang());
+})();
 </script>
 </body>
 </html>
