@@ -33,17 +33,25 @@ Feeding raw BOM spreadsheets directly to an LLM fails in real engineering workfl
 1. **Local AI for Unstructured Docs**: Connects to **Ollama, LM Studio, vLLM, or intranet DeepSeek** to extract component brand/model/spec rules from PDFs, Word docs, Excel lists, and emails into editable JSON—**nothing leaves your machine or LAN**.
 2. **Deterministic Rule Engine for BOM Auditing**: Runs locally in milliseconds with 100% repeatability—strict **3-Tier Priority** (`Project Override > Platform Protocol > Customer Whitelist`), **Bottom-Line Subset** checking on `A or B` alternative parts, multi-level tree parsing (`L0 → L3`), and **one-click redlined Excel archive export**.
 3. **Radical Simplicity**: Pure Python 3.9+ stdlib + SQLite + single-file HTML/JS (zero Node.js build, only 2 Python dependencies: `openpyxl` and `pypdf`).
+4. **Bilingual UI (English / 中文)**: Built-in one-click **`EN / 中文`** language switcher in the header (auto-detects browser locale, remembers preference, supports `?lang=en` / `?lang=zh`).
 
 ---
 
 ## Screenshots
 
-### 1. Instant BOM Audit & Redlined Verdict
-Drop [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) to immediately catch non-compliant alternative `ACB-4000A` inside `MVS40N3 或 ACB-4000A` via a Tier 3 project override, pass the remaining components, and export a dual-sheet redlined Excel report:
+### 1. Instant BOM Audit & Redlined Verdict (Bilingual EN / 中文 UI)
+Drop [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) to immediately catch non-compliant alternative `ACB-4000A` inside `MVS40N3 或 ACB-4000A` via a Tier 3 project override, pass the remaining components, and export a dual-sheet redlined Excel report (click **`EN / 中文`** in the top bar anytime to switch UI language):
 
 <p align="center">
   <img src="docs/images/ui-check-result-en.png" alt="BOM Check Result Screenshot (English UI)" width="96%">
 </p>
+
+<details>
+<summary><b>Click to preview Chinese UI (中文界面实拍图)</b></summary>
+<p align="center">
+  <img src="docs/images/ui-check-result.png" alt="BOM Check Result (Chinese UI)" width="96%">
+</p>
+</details>
 
 ### 2. Multi-Protocol Versioning & Tier 3 Overrides
 Manage multiple active platform protocols per customer, review AI-extracted rules online, and maintain project-level forced overrides (click **`EN / 中文`** at top-right anytime to switch UI language):
@@ -140,6 +148,7 @@ Try uploading [`examples/sample_protocol.txt`](examples/sample_protocol.txt) rig
 | **Shadow-Mode Parameter Check** | Electrical-spec-only protocol rows compare against BOM descriptions as non-blocking reference feedback |
 | **Hot-Reload ERP Catalog** | Drag-and-drop `.xlsx`/`.xlsm`/`.csv` updates (merge or replace) with auto-backup and instant in-memory refresh via Web UI or `POST /api/material_catalog/import` |
 | **3-Role RBAC & BOM Isolation** | `admin` (full control), `proj_mgr` (strictly isolated to own BOMs/reports), `pm` (manages own protocols & views stats, **blocked from downloading BOM Excel with HTTP `403`**) |
+| **Bilingual UI (EN / 中文)** | Built-in top-right **`EN / 中文`** instant toggle, auto-detects browser language, persists preference, supports `?lang=en` / `?lang=zh` |
 
 ---
 

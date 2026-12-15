@@ -33,17 +33,25 @@
 1. **本地 AI 只干非结构化提取**：直连 **Ollama / LM Studio / vLLM / 企业内网 DeepSeek**，把 PDF、Word、Excel 与邮件正文提取为结构化规则并支持人工在线校对——**数据全程不出本机或局域网**。
 2. **确定性规则引擎毫秒级校核**：100% 可复现、零幻觉，内置 **三级优先级**（项目邮件强制指定 > 机型技术协议 > 客户通用白名单）、针对 `A 或 B` 替代料的 **底线子集严格判定**、多层级树形定位（`L0 → L3`），一键导出 **原表标红 + 汇总对照双页 Excel**。
 3. **极简免维护**：纯 Python 3.9+ 标准库 + SQLite + 单文件原生 HTML/JS（免 Node.js 构建，仅依赖 `openpyxl` 与 `pypdf` 两个包）。
+4. **中英双语界面可选**：内置右上角 **`EN / 中文`** 一键无缝切换（自动识别浏览器语言，亦支持 `?lang=en` / `?lang=zh` 参数），兼顾国内与海外研发团队。
 
 ---
 
 ## 效果预览
 
-### 1. BOM 一键校核与标红结论页
-拖入仓库自带的脱敏测试表 [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx)，毫秒级通过 Tier 3 项目强制指定拦截 `MVS40N3 或 ACB-4000A` 中的越界替代料，放行其余合规器件，并一键导出归档标红 Excel：
+### 1. BOM 一键校核与标红结论页（支持中英双语一键切换）
+拖入仓库自带的脱敏测试表 [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx)，毫秒级通过 Tier 3 项目强制指定拦截 `MVS40N3 或 ACB-4000A` 中的越界替代料，放行其余合规器件，并一键导出归档标红 Excel（点击右上角 **`EN / 中文`** 按钮即可实时切换界面语言）：
 
 <p align="center">
-  <img src="docs/images/ui-check-result.png" alt="BOM 校核结果界面" width="96%">
+  <img src="docs/images/ui-check-result.png" alt="BOM 校核结果界面（中文）" width="96%">
 </p>
+
+<details>
+<summary><b>点击展开查看英文界面实拍图（English UI Preview）</b></summary>
+<p align="center">
+  <img src="docs/images/ui-check-result-en.png" alt="BOM Check Result (English UI)" width="96%">
+</p>
+</details>
 
 ### 2. 多平台协议版本管理与 Tier 3 强制指定
 支持单客户多平台协议共存、在线校对 AI 提取规则以及项目级强制指定覆盖管理：
@@ -140,6 +148,7 @@ docker compose up -d
 | **影子模式参数比对** | 协议仅给出电气参数（无品牌/型号）时，自动与 BOM 描述比对并输出独立参考页，不误阻断归档 |
 | **ERP 物料库热更新** | Web 后台拖入 `.xlsx`/`.xlsm`/`.csv` 支持增量合并/全量替换，自动备份旧库并即时刷新内存索引（亦支持 `POST /api/material_catalog/import`） |
 | **三角色权限隔离** | `admin`（全局管理）、`proj_mgr`（仅看/仅下载本人 BOM 与报告）、`pm`（维护本人协议并查看校核统计，**接口级禁止下载 BOM Excel，返回 `403`**） |
+| **中英双语界面** | 顶部导航栏内置 **`EN / 中文`** 一键切换按钮，首次打开自动匹配浏览器语言并持久化记忆，支持通过 `?lang=en` / `?lang=zh` 指定语言 |
 
 ---
 
