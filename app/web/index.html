@@ -93,6 +93,7 @@ tbody tr.row-gray td.seq{background:#f8fafc}
 .check-banner.fail{background:var(--red-soft);border-color:var(--red-line)}
 .check-banner.ok{background:var(--green-soft);border-color:var(--green-line)}
 .pill{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill.blue,.pill.purple{border-radius:10px;padding:3px 9px;max-width:340px;white-space:normal;line-height:1.35}
 .pill.red{background:var(--red);color:#fff}
 .pill.amber{background:#e0a52b;color:#fff}
 .pill.green{background:var(--green);color:#fff}
@@ -166,14 +167,20 @@ tbody tr.row-gray td.seq{background:#f8fafc}
 .toast{background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;font-size:13px;box-shadow:0 6px 20px rgba(16,24,40,.12)}
 .toast.ok{border-left-color:var(--green)}
 .toast.error{border-left-color:var(--red)}
-@media(max-width:900px){.form{grid-template-columns:1fr}.agr-wrap{grid-template-columns:1fr}.agr-wrap > .card{height:auto;max-height:70vh}}
+.sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.sc-card{border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:#fff;cursor:pointer;transition:.15s;text-align:left}
+.sc-card:hover{border-color:var(--brand-line);background:#fafcff}
+.sc-card.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+.sc-card .t{font-weight:700;font-size:13.5px;color:var(--text);margin-bottom:3px}
+.sc-card .d{font-size:12px;color:var(--muted);line-height:1.45}
+@media(max-width:900px){.form{grid-template-columns:1fr}.agr-wrap{grid-template-columns:1fr}.agr-wrap > .card{height:auto;max-height:70vh}.sc-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <header>
-  <span class="logo">BOM 校核系统</span>
-  <span class="ver">v2.0 · Open Source</span>
+  <span class="logo">BOM &amp; 规范审计系统</span>
+  <span class="ver">v2.2 · Open Source</span>
   <span class="spacer"></span>
   <span class="who" id="who" hidden>—</span>
   <button class="hdr-btn" id="lang-toggle-btn" type="button" title="Switch Language / 切换语言">EN</button>
@@ -199,7 +206,7 @@ tbody tr.row-gray td.seq{background:#f8fafc}
 </div>
 
 <nav id="app-nav">
-  <button type="button" data-view="check" data-check-only hidden>BOM 校核</button>
+  <button type="button" data-view="check" data-check-only hidden>清单审计</button>
   <button type="button" data-view="result" data-check-only hidden>校核结果</button>
   <button type="button" data-view="runhist" data-check-only hidden>校核历史</button>
   <span class="grp" data-manage-only hidden>管理</span>
@@ -241,14 +248,28 @@ tbody tr.row-gray td.seq{background:#f8fafc}
       <div class="note" style="margin-top:14px;text-align:center;line-height:1.6">提示：账号登录后将保持<b>永久在线</b>，无需重复登录；如需切换账号请点击右上角「退出登录」。</div>
     </div>
   </section>
-  <!-- 1. BOM 校核 -->
+  <!-- 1. 清单审计（BOM / 招投标 / 采购 AVL） -->
   <section id="view-check" class="page">
+    <div class="sc-grid" id="scenario-bar">
+      <button type="button" class="sc-card on" data-sc="bom">
+        <div class="t">研发 BOM 合规校核</div>
+        <div class="d">支持 L0→L3 多级 BOM 树形定位与「A 或 B」替代料底线拦截</div>
+      </button>
+      <button type="button" class="sc-card" data-sc="bid">
+        <div class="t">招投标配置偏离审查</div>
+        <div class="d">招标规范书 vs 投标配置表，自动校核「投标品牌 / 型号」偏离</div>
+      </button>
+      <button type="button" class="sc-card" data-sc="avl">
+        <div class="t">供应链 AVL 采购审计</div>
+        <div class="d">合格供应商短名单 vs 采购清单，拦截未入围供应商与品牌</div>
+      </button>
+    </div>
     <div class="card">
-      <h2><span class="num">1</span>上传 BOM <span class="hint">拖入后自动识别客户、整机功率与机型，支持 .xlsx / .xlsm</span></h2>
+      <h2><span class="num">1</span>上传待校核清单（BOM / 投标配置 / 采购清单） <span class="hint">拖入后自动识别客户、品牌/型号与层级结构，支持 .xlsx / .xlsm</span></h2>
       <div class="drop" id="bom-drop">
         <div style="font-size:28px">📎</div>
-        <div class="big">把 BOM Excel 文件拖到这里，或点击选择</div>
-        <div class="sub">底线原则：BOM 物料（含“或”替代料）必须全部落在要求范围内，超出项自动标红提示剔除</div>
+        <div class="big">把 BOM、投标设备清单或采购 AVL 清单 Excel 拖到这里，或点击选择</div>
+        <div class="sub" id="sc-tip">底线原则：清单物料/品牌（含“或”替代料）必须全部落在规范允许范围内，越界项自动标红提示剔除</div>
         <input type="file" id="bom-file-input" accept=".xlsx,.xlsm" hidden>
       </div>
       <ul class="files" id="bom-files"></ul>
@@ -1969,6 +1990,15 @@ loadBootstrap().then(() => showView(defaultViewForUser()));
 (function initBilingualI18n() {
   const EXACT_EN = {
     'BOM 校核系统': 'BOM Compliance Checker',
+    'BOM & 规范审计系统': 'BOM & Spec Compliance',
+    'v2.2 · Open Source': 'v2.2 · Open Source',
+    '清单审计': 'Compliance Audit',
+    '研发 BOM 合规校核': 'Hardware BOM Audit',
+    '支持 L0→L3 多级 BOM 树形定位与「A 或 B」替代料底线拦截': 'Multi-level (L0→L3) BOM tree audit & strict "A or B" alternative subset check',
+    '招投标配置偏离审查': 'Bid / RFP Deviation Audit',
+    '招标规范书 vs 投标配置表，自动校核「投标品牌 / 型号」偏离': 'Audit bid equipment lists ("Brand / Model" columns) against RFP requirements',
+    '供应链 AVL 采购审计': 'Procurement & AVL Audit',
+    '合格供应商短名单 vs 采购清单，拦截未入围供应商与品牌': 'Check purchase lists against Approved Vendor Lists & block unauthorized brands',
     'BOM 关键器件归档校核系统 v2.0': 'BOM Compliance Checker v2.0',
     '修改密码': 'Password',
     '退出登录': 'Sign Out',
@@ -2007,9 +2037,13 @@ loadBootstrap().then(() => showView(defaultViewForUser()));
     '删除': 'Delete',
     '刷新': 'Refresh',
     '重置': 'Reset',
-    '上传 BOM': 'Upload BOM',
+    '上传 BOM': 'Upload Checklist / BOM',
+    '上传待校核清单（BOM / 投标配置 / 采购清单）': 'Upload Audit Spreadsheet (BOM / Bid / Procurement)',
+    '拖入后自动识别客户、品牌/型号与层级结构，支持 .xlsx / .xlsm': 'Auto-detects customer, brand/model & hierarchy (.xlsx / .xlsm)',
     '拖入后自动识别客户、整机功率与机型，支持 .xlsx / .xlsm': 'Auto-detects customer, power rating & model (.xlsx / .xlsm)',
+    '把 BOM、投标设备清单或采购 AVL 清单 Excel 拖到这里，或点击选择': 'Drop BOM, Bid Equipment List, or Procurement AVL Excel here',
     '把 BOM Excel 文件拖到这里，或点击选择': 'Drop BOM Excel file here, or click to browse',
+    '底线原则：清单物料/品牌（含“或”替代料）必须全部落在规范允许范围内，越界项自动标红提示剔除': 'Bottom-line subset rule: 100% of items & alternatives ("A or B") must comply; out-of-spec items are flagged red.',
     '底线原则：BOM 物料（含“或”替代料）必须全部落在要求范围内，超出项自动标红提示剔除': 'Bottom-line subset rule: 100% of alternatives ("A or B") must comply; out-of-spec items are flagged red.',
     '选择客户与项目': 'Select Customer & Project',
     '优先级：项目强制指定 > 机型技术协议 > 客户通用白名单': 'Priority: Project Override (Tier 3) > Platform Protocol (Tier 2) > Customer Whitelist (Tier 1)',
@@ -2163,6 +2197,16 @@ loadBootstrap().then(() => showView(defaultViewForUser()));
     '施耐德 / ABB': 'Schneider / ABB',
     '英飞凌 / 富士 / 赛米控': 'Infineon / Fuji / Semikron',
     '明纬 / 菲尼克斯': 'MeanWell / Phoenix',
+    '客户A（BOM校核示例）': 'Customer A (BOM Audit Demo)',
+    '客户B（招投标与采购AVL示例）': 'Customer B (Bid & AVL Audit Demo)',
+    '客户B 储能电站招标规范与采购AVL要求（示例）': 'Customer B RFP Spec & Procurement AVL (Demo)',
+    '客户B 招标配置偏离与AVL采购审计示例': 'Customer B Bid & Procurement AVL Audit Demo',
+    '储能变流器': 'PCS Converter',
+    '工业交换机': 'Industrial Switch',
+    '阳光电源 / 科华 / 上能电气': 'Sungrow / Kehua / Sineng',
+    '华为 / 东土科技 / 赫斯曼 / MOXA': 'Huawei / Kyland / Hirschmann / MOXA',
+    '伊顿 / 施耐德 / 华为 / 科华': 'Eaton / Schneider / Huawei / Kehua',
+    '科士达': 'KSTAR',
     '客户A（示例）': 'Customer A (Demo)',
     '客户B（示例）': 'Customer B (Demo)',
     '客户A 通用平台关键器件技术协议（脱敏示例）': 'Customer A Platform Component Protocol (Demo)',
@@ -2232,6 +2276,29 @@ loadBootstrap().then(() => showView(defaultViewForUser()));
     ['客户A（示例）', 'Customer A (Demo)'],
     ['客户B（示例）', 'Customer B (Demo)'],
     ['示例表 ', 'Table '],
+    ['协议未限定细分机型（全系列适用）', 'All models / scopes'],
+    ['包含需甲方书面同意的品牌：', 'Conditional brand requires written approval: '],
+    ['，归档前请确认已获客户认可或剔除', ' — confirm client sign-off or remove before archive'],
+    ['含不在要求范围内的品牌/供应商，必须剔除：', 'Unauthorized brand/vendor must be removed: '],
+    ['，表格品牌列，品牌不符', ', Brand col, mismatch'],
+    ['，表格品牌列', ', Brand col'],
+    ['表格品牌列', 'Brand col'],
+    ['某未入围品牌', 'Unapproved Vendor'],
+    ['客户B（招投标与采购AVL示例）', 'Customer B (Bid & AVL Demo)'],
+    ['客户B 储能电站招标规范与采购AVL要求（示例）', 'Customer B RFP Spec & Procurement AVL (Demo)'],
+    ['客户B 招标配置偏离与AVL采购审计示例', 'Customer B Bid & Procurement AVL Audit Demo'],
+    ['招标规范 ★', 'RFP Clause ★'],
+    ['招标规范 3.4.2（仅限短名单品牌）', 'RFP 3.4.2 (Shortlist Brands Only)'],
+    ['招标规范 3.5.1 + 澄清答疑#2', 'RFP 3.5.1 + Clarification #2'],
+    ['招标规范 ', 'RFP '],
+    ['阳光电源', 'Sungrow'],
+    ['科士达', 'KSTAR'],
+    ['科华', 'Kehua'],
+    ['上能电气', 'Sineng'],
+    ['东土科技', 'Kyland'],
+    ['赫斯曼', 'Hirschmann'],
+    ['伊顿', 'Eaton'],
+    ['华为', 'Huawei'],
     ['含不在要求范围内的物料，必须剔除：', 'Out-of-spec item(s) must be removed: '],
     ['（保留项：', ' (Kept: '],
     ['（品牌:', ' (Brand: '],
@@ -2349,6 +2416,20 @@ loadBootstrap().then(() => showView(defaultViewForUser()));
   const toggleBtn = $('#lang-toggle-btn');
   if (toggleBtn) toggleBtn.onclick = () => setLang(curLang === 'en' ? 'zh' : 'en');
   setLang(detectInitialLang());
+  $$('#scenario-bar .sc-card').forEach(card => {
+    card.onclick = () => {
+      $$('#scenario-bar .sc-card').forEach(c => c.classList.remove('on'));
+      card.classList.add('on');
+      const sc = card.dataset.sc;
+      const targetCode = sc === 'bom' ? 'CA' : 'CB';
+      const cust = (ST.customers || []).find(c => String(c.code || '').toUpperCase() === targetCode);
+      if (cust && $('#chk-customer')) {
+        $('#chk-customer').value = String(cust.id);
+        const firstProj = (ST.projects || []).find(p => p.customer_id === cust.id);
+        updateProjSelect(firstProj ? firstProj.id : undefined);
+      }
+    };
+  });
 })();
 </script>
 </body>

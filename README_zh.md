@@ -2,10 +2,10 @@
   <img src="docs/images/banner.png" alt="BOM Compliance Checker Banner" width="100%">
 </p>
 
-<h1 align="center">BOM 关键器件归档校核系统</h1>
+<h1 align="center">BOM &amp; 规范智能审计系统</h1>
 
 <p align="center">
-  <b>用本地 AI 把百页 PDF 协议与变更邮件提成结构化规则，再用确定性引擎毫秒级校核上千行 Excel 清单并一键标红——零幻觉、涉密数据绝不出内网。</b>
+  <b>用本地 AI 把百页 PDF 技术协议、招标书与变更邮件提成结构化规则，再用确定性引擎毫秒级审计上千行 Excel 清单（研发 BOM · 招投标偏离 · 采购 AVL）并一键标红——零幻觉、涉密数据绝不出内网。</b>
 </p>
 
 <p align="center">
@@ -29,25 +29,35 @@
 
 直接把整张 Excel 喂给大模型在真实工程里是行不通的：**长表会漏行、判定会幻觉，而且涉密图纸与 BOM 绝不能上传公网 AI**。
 
-**BOM Compliance Checker** 采用务实的 **「本地 AI + 确定性引擎」混合架构**：
+**BOM &amp; 规范智能审计系统**采用务实的 **「本地 AI + 确定性引擎」混合架构**，一套开源底座支持**三大高频企业场景**（*研发 BOM 校核 · 招投标配置偏离审查 · 供应链采购 AVL 审计*）：
 1. **本地 AI 只干非结构化提取**：直连 **Ollama / LM Studio / vLLM / 企业内网 DeepSeek**，把 PDF、Word、Excel 与邮件正文提取为结构化规则并支持人工在线校对——**数据全程不出本机或局域网**。
-2. **确定性规则引擎毫秒级校核**：100% 可复现、零幻觉，内置 **三级优先级**（项目邮件强制指定 > 机型技术协议 > 客户通用白名单）、针对 `A 或 B` 替代料的 **底线子集严格判定**、多层级树形定位（`L0 → L3`），一键导出 **原表标红 + 汇总对照双页 Excel**。
+2. **确定性规则引擎毫秒级审计**：同时兼容多级树形 BOM（`L0 → L3`）与扁平招投标/采购清单（自动识别表格中的 `品牌 / 供应商` 与 `型号` 列），严格执行 **三级优先级**（项目强制指定 > 协议/招标规范 > 客户白名单）与 `A 或 B` 替代料 **底线子集判定**，一键导出 **原表标红 + 汇总对照双页 Excel**。
 3. **极简免维护**：纯 Python 3.9+ 标准库 + SQLite + 单文件原生 HTML/JS（免 Node.js 构建，仅依赖 `openpyxl` 与 `pypdf` 两个包）。
-4. **中英双语界面可选**：内置右上角 **`EN / 中文`** 一键无缝切换（自动识别浏览器语言，亦支持 `?lang=en` / `?lang=zh` 参数），兼顾国内与海外研发团队。
+4. **中英双语界面可选**：内置右上角 **`EN / 中文`** 一键无缝切换（自动识别浏览器语言，亦支持 `?lang=en` / `?lang=zh` 参数），兼顾国内与海外团队。
 
 ---
 
 ## 效果预览
 
-### 1. BOM 一键校核与标红结论页（支持中英双语一键切换）
-拖入仓库自带的脱敏测试表 [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx)，毫秒级通过 Tier 3 项目强制指定拦截 `MVS40N3 或 ACB-4000A` 中的越界替代料，放行其余合规器件，并一键导出归档标红 Excel（点击右上角 **`EN / 中文`** 按钮即可实时切换界面语言）：
+### 1. 三场景统一审计工作台（BOM 校核 · 招投标偏离 · 采购 AVL 审计）
+顶部卡片一键切换演示场景，既支持仓库自带的多级结构 BOM 样例（`sample_bom.xlsx`），也直接支持带「投标品牌 / 型号」列的扁平招标或采购清单（`sample_bid_checklist.xlsx`）：
 
 <p align="center">
-  <img src="docs/images/ui-check-result.png" alt="BOM 校核结果界面（中文）" width="96%">
+  <img src="docs/images/ui-scenarios.png" alt="三场景统一审计工作台" width="96%">
+</p>
+
+### 2. 招投标 / 采购清单偏离与 BOM 标红结论页（支持中英双语一键切换）
+拖入 [`examples/sample_bid_checklist.xlsx`](examples/sample_bid_checklist.xlsx) 或 [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx)，毫秒级红牌拦截未入围供应商或越界替代料、黄牌提示需确认项，并一键导出归档标红 Excel（点击右上角 **`EN / 中文`** 实时切换界面语言）：
+
+<p align="center">
+  <img src="docs/images/ui-bid-audit-en.png" alt="招投标与采购AVL审计英文界面实拍" width="96%">
 </p>
 
 <details>
-<summary><b>点击展开查看英文界面实拍图（English UI Preview）</b></summary>
+<summary><b>点击展开查看多层 BOM 校核中英文对比实拍图（Multi-Level BOM Audit）</b></summary>
+<p align="center">
+  <img src="docs/images/ui-check-result.png" alt="BOM 校核结果界面（中文）" width="96%">
+</p>
 <p align="center">
   <img src="docs/images/ui-check-result-en.png" alt="BOM Check Result (English UI)" width="96%">
 </p>
@@ -115,11 +125,11 @@ python run_server.py
 docker compose up -d
 ```
 
-浏览器打开 **http://127.0.0.1:8765**（支持右上角 **`EN / 中文`** 一键切换界面语言，亦自动识别浏览器语言），30 秒跑通完整闭环：
+浏览器打开 **http://127.0.0.1:8765**（支持右上角 **`EN / 中文`** 一键切换界面语言，亦自动识别浏览器语言），30 秒体验两条完整路线：
 1. 使用演示管理员账号登录：`admin` / `admin123` *（生产环境请立即修改密码）*。
-2. 在「**BOM 校核**」页，拖入脱敏样例 [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx)。
-3. 选择 **客户A（示例）** → **客户A PLAT-A1 示例项目（含 Tier3 强制指定演示）** → 点击「**开始校核**」。
-4. 即可看到系统精准拦截越界替代料 `ACB-4000A`，并可点击「**导出标红 Excel**」下载双页归档报告。
+2. **路线一（研发 BOM 校核）**：点「**研发 BOM 合规校核**」→ 拖入 [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) → 点「**开始校核**」，体验 Tier 3 强制指定拦截替代料 `ACB-4000A`。
+3. **路线二（招投标 / 采购 AVL 审计）**：点「**招投标配置偏离审查**」→ 拖入 [`examples/sample_bid_checklist.xlsx`](examples/sample_bid_checklist.xlsx) → 点「**开始校核**」，体验自动识别表格品牌列拦截未入围供应商。
+4. 点击「**导出标红 Excel**」即可下载双页归档报告。
 
 ---
 

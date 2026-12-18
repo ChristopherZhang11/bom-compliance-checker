@@ -56,9 +56,10 @@ def export_marked_excel(
             row_findings.setdefault(int(r), []).append(f)
 
     base_col = ws.max_column + 1
+    hdr_row = int(check_result.get("header_row") or 1)
     extra_headers = ["校核结论", "器件类别", "需剔除/异常说明", "判定依据（协议/项目指定）"]
     for i, h in enumerate(extra_headers):
-        c = ws.cell(1, base_col + i, h)
+        c = ws.cell(hdr_row, base_col + i, h)
         c.fill = FILL_HDR
         c.font = FONT_HDR
         c.alignment = Alignment(horizontal="center", vertical="center")

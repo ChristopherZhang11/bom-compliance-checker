@@ -10,8 +10,43 @@ import json
 from .db import get_conn, hash_pwd, init_db, now_str
 
 DEMO_CUSTOMERS = [
-    ("CA", "客户A（示例）"),
-    ("CB", "客户B（示例）"),
+    ("CA", "客户A（BOM校核示例）"),
+    ("CB", "客户B（招投标与采购AVL示例）"),
+]
+
+DEMO_BID_RULES = [
+    {
+        "category": "储能变流器",
+        "applies_models": [],
+        "allowed_models": ["PCS-2500K-HV", "BCS2500K-B-HUD"],
+        "allowed_brands": ["阳光电源", "科华", "上能电气"],
+        "conditional_brands": [],
+        "source_clause": "招标规范 ★3.2.1",
+    },
+    {
+        "category": "工业交换机",
+        "applies_models": [],
+        "allowed_models": [],
+        "allowed_brands": ["华为", "东土科技", "赫斯曼", "MOXA"],
+        "conditional_brands": [],
+        "source_clause": "招标规范 3.4.2（仅限短名单品牌）",
+    },
+    {
+        "category": "UPS",
+        "applies_models": [],
+        "allowed_models": [],
+        "allowed_brands": ["伊顿", "施耐德", "华为", "科华"],
+        "conditional_brands": ["科士达"],
+        "source_clause": "招标规范 3.5.1 + 澄清答疑#2",
+    },
+    {
+        "category": "主断路器",
+        "applies_models": [],
+        "allowed_models": ["MVS40N3", "MTZ2 40H", "Emax E4.2"],
+        "allowed_brands": ["施耐德", "ABB"],
+        "conditional_brands": [],
+        "source_clause": "招标规范 4.1.1",
+    },
 ]
 
 DEMO_PROTOCOL_SCOPE = [
@@ -146,6 +181,40 @@ def ensure_seed() -> None:
                         ts,
                     ),
                 )
+
+        cb_row = conn.execute("SELECT id FROM customers WHERE code='CB'").fetchone()
+        if cb_row:
+            cb_id = cb_row["id"]
+            cur_b = conn.execute(
+                """INSERT INTO agreements
+                   (customer_id, agreement_key, name, agreement_type, version, is_active, source_file, scope_json, rules_json, notes, created_by, created_at)
+                   VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 'system', ?)""",
+                (
+                    cb_id,
+                    "CB-BID-01",
+                    "客户B 储能电站招标规范与采购AVL要求（示例）",
+                    "protocol",
+                    "v1.0",
+                    "",
+                    "[]",
+                    json.dumps(DEMO_BID_RULES, ensure_ascii=False),
+                    "演示通用投标配置清单/采购AVL清单审计（直接识别表格中的「品牌/供应商」与「型号」列）。",
+                    ts,
+                ),
+            )
+            ag_b_id = cur_b.lastrowid
+            conn.execute(
+                """INSERT OR IGNORE INTO projects(customer_id, name, machine_code, agreement_ids_json, notes, created_by, created_at)
+                   VALUES(?, ?, ?, ?, ?, 'system', ?)""",
+                (
+                    cb_id,
+                    "客户B 招标配置偏离与AVL采购审计示例",
+                    "",
+                    json.dumps([ag_b_id]),
+                    "用于演示上传含「设备名称 / 投标品牌 / 投标型号」的扁平招标或采购清单（拖入 examples/sample_bid_checklist.xlsx）",
+                    ts,
+                ),
+            )
 
     conn.commit()
     conn.close()

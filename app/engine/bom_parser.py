@@ -26,6 +26,7 @@ class BomNode:
     alt_group: str
     is_main: str
     model: str
+    brand: str = ""
     parent_row: int | None = None
     ancestors: list[str] = field(default_factory=list)
     ancestor_models: list[str] = field(default_factory=list)
@@ -48,6 +49,7 @@ class BomDocument:
     total_rows: int
     nodes: list[BomNode]
     features: dict[str, Any]
+    header_row: int = 1
 
 
 def _extract_features(desc: str, model: str, extra_codes: dict[str, str] | None = None) -> dict[str, Any]:
@@ -137,18 +139,19 @@ def _extract_features(desc: str, model: str, extra_codes: dict[str, str] | None 
 
 
 def _find_header_cols(ws) -> tuple[int, dict[str, int]]:
-    """自动定位表头行及各列索引（兼容不同列顺序的 BOM 导出表）。"""
+    """自动定位表头行及各列索引（兼容多级 BOM 表、招投标配置清单与采购 AVL 表格）。"""
     aliases = {
         "level": ["结构级别", "层级", "级别", "层次", "level"],
-        "part_no": ["编号", "物料编码", "物料号", "料号", "子件编码", "part_no"],
-        "desc": ["物料描述", "物料名称", "名称及规格", "描述", "规格描述", "desc"],
+        "part_no": ["编号", "物料编码", "物料号", "料号", "子件编码", "设备编号", "sku", "part_no", "item_id", "序号"],
+        "desc": ["物料描述", "物料名称", "名称及规格", "描述", "规格描述", "设备名称", "货物名称", "产品名称", "分项名称", "采购品名", "品名", "item", "item name", "description", "desc"],
         "version": ["业务版本", "版本", "version"],
         "ref_des": ["位号", "设计位号", "ref"],
-        "qty": ["用量", "数量", "单机用量", "qty"],
+        "qty": ["用量", "数量", "单机用量", "采购数量", "投标数量", "qty"],
         "unit": ["单位", "unit"],
         "alt_group": ["替代组", "替代"],
         "is_main": ["是否主料", "主料"],
-        "model": ["厂家型号", "规格型号", "型号", "制造商型号", "品牌型号", "model"],
+        "brand": ["品牌", "厂家", "生产厂家", "供应商", "制造商", "投标品牌", "推荐品牌", "中标品牌", "brand", "vendor", "supplier", "manufacturer"],
+        "model": ["厂家型号", "规格型号", "型号", "制造商型号", "品牌型号", "投标型号", "设备型号", "配置型号", "推荐型号", "model", "spec"],
     }
     for r in range(1, min(10, ws.max_row + 1)):
         row_vals = [str(ws.cell(r, c).value or "").strip() for c in range(1, ws.max_column + 1)]
@@ -158,7 +161,7 @@ def _find_header_cols(ws) -> tuple[int, dict[str, int]]:
                 if val in names or any(n.lower() == val.lower() for n in names):
                     col_map[key] = idx
                     break
-        if "desc" in col_map and ("model" in col_map or "part_no" in col_map):
+        if "desc" in col_map and any(k in col_map for k in ("model", "brand", "part_no")):
             return r, col_map
     # Fallback to standard 13-col ERP BOM layout
     return 1, {
@@ -182,6 +185,7 @@ def parse_bom(filepath: str | Path, extra_codes: dict[str, str] | None = None) -
         return "" if v is None else str(v).strip()
 
     nodes: list[BomNode] = []
+    has_level_col = "level" in cmap
     # stack holds (level, row, short_desc, model, full_desc)
     stack: list[tuple[int, int, str, str, str]] = []
     root_pn, root_desc, root_model = "", "", ""
@@ -190,14 +194,15 @@ def parse_bom(filepath: str | Path, extra_codes: dict[str, str] | None = None) -
         desc = cell(r, "desc")
         pn = cell(r, "part_no")
         model = cell(r, "model")
-        if not desc and not pn and not model:
+        brand = cell(r, "brand")
+        if not desc and not pn and not model and not brand:
             continue
 
         lvl_raw = cell(r, "level")
         m_lvl = re.search(r"\d+", lvl_raw)
         lvl = int(m_lvl.group()) if m_lvl else 1
 
-        if r == header_row + 1 or (lvl == 0 and not root_pn):
+        if (lvl == 0 and not root_pn) or (has_level_col and r == header_row + 1 and not root_pn):
             root_pn, root_desc, root_model = pn, desc, model
 
         while stack and stack[-1][0] >= lvl:
@@ -223,6 +228,7 @@ def parse_bom(filepath: str | Path, extra_codes: dict[str, str] | None = None) -
             alt_group=cell(r, "alt_group"),
             is_main=cell(r, "is_main"),
             model=model,
+            brand=brand,
             parent_row=parent_row,
             ancestors=ancestors,
             ancestor_models=anc_models,
@@ -237,6 +243,9 @@ def parse_bom(filepath: str | Path, extra_codes: dict[str, str] | None = None) -
             short_label = f"{short_label}[{model}]"
         stack.append((lvl, r, short_label[:55], model, desc))
 
+    if not root_desc:
+        root_desc = path.stem
+
     features = _extract_features(root_desc, root_model, extra_codes=extra_codes)
     return BomDocument(
         filename=path.name,
@@ -247,4 +256,5 @@ def parse_bom(filepath: str | Path, extra_codes: dict[str, str] | None = None) -
         total_rows=ws.max_row,
         nodes=nodes,
         features=features,
+        header_row=header_row,
     )

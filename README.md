@@ -2,10 +2,10 @@
   <img src="docs/images/banner.png" alt="BOM Compliance Checker Banner" width="100%">
 </p>
 
-<h1 align="center">BOM Compliance Checker</h1>
+<h1 align="center">BOM &amp; Spec Compliance Checker</h1>
 
 <p align="center">
-  <b>Turn 100-page PDF specs &amp; emails into structured rules with Local AI, then audit 1,000-row Excel BOMs in milliseconds—zero hallucinations, zero cloud leaks.</b>
+  <b>Turn 100-page PDF specs, RFPs &amp; vendor lists into structured rules with Local AI, then audit 1,000-row Excel checklists (BOM · Bid Deviation · Procurement AVL) in milliseconds—zero hallucinations, zero cloud leaks.</b>
 </p>
 
 <p align="center">
@@ -29,9 +29,9 @@ Hardware, electrical, and manufacturing teams routinely audit **thousands of mul
 
 Feeding raw BOM spreadsheets directly to an LLM fails in real engineering workflows: **long tables drop rows, verdicts hallucinate, and confidential specs cannot be uploaded to public cloud APIs**.
 
-**BOM Compliance Checker** uses a pragmatic **Hybrid Architecture**:
-1. **Local AI for Unstructured Docs**: Connects to **Ollama, LM Studio, vLLM, or intranet DeepSeek** to extract component brand/model/spec rules from PDFs, Word docs, Excel lists, and emails into editable JSON—**nothing leaves your machine or LAN**.
-2. **Deterministic Rule Engine for BOM Auditing**: Runs locally in milliseconds with 100% repeatability—strict **3-Tier Priority** (`Project Override > Platform Protocol > Customer Whitelist`), **Bottom-Line Subset** checking on `A or B` alternative parts, multi-level tree parsing (`L0 → L3`), and **one-click redlined Excel archive export**.
+**BOM &amp; Spec Compliance Checker** uses a pragmatic **Hybrid Architecture** across **3 built-in engineering &amp; supply-chain scenarios** (*Hardware BOM Audit · Bid/RFP Deviation Audit · Procurement AVL Vendor Audit*):
+1. **Local AI for Unstructured Docs**: Connects to **Ollama, LM Studio, vLLM, or intranet DeepSeek** to extract brand, model, approved vendor, and parameter rules from PDFs, Word docs, Excel lists, and emails into editable JSON—**nothing leaves your machine or LAN**.
+2. **Deterministic Rule Engine for Spreadsheet Auditing**: Supports both hierarchical multi-level BOMs (`L0 → L3`) and flat Bid/Procurement checklists with explicit `Brand / Vendor` + `Model` columns—strict **3-Tier Priority** (`Project Override > Platform/RFP Protocol > Customer Whitelist`), **Bottom-Line Subset** checking on `A or B` alternatives, and **one-click redlined Excel archive export**.
 3. **Radical Simplicity**: Pure Python 3.9+ stdlib + SQLite + single-file HTML/JS (zero Node.js build, only 2 Python dependencies: `openpyxl` and `pypdf`).
 4. **Bilingual UI (English / 中文)**: Built-in one-click **`EN / 中文`** language switcher in the header (auto-detects browser locale, remembers preference, supports `?lang=en` / `?lang=zh`).
 
@@ -39,15 +39,25 @@ Feeding raw BOM spreadsheets directly to an LLM fails in real engineering workfl
 
 ## Screenshots
 
-### 1. Instant BOM Audit & Redlined Verdict (Bilingual EN / 中文 UI)
-Drop [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) to immediately catch non-compliant alternative `ACB-4000A` inside `MVS40N3 或 ACB-4000A` via a Tier 3 project override, pass the remaining components, and export a dual-sheet redlined Excel report (click **`EN / 中文`** in the top bar anytime to switch UI language):
+### 1. Three-Scenario Workspace (BOM · Bid/RFP Deviation · Procurement AVL)
+Switch scenarios cleanly in one unified workspace—works out of the box with hierarchical BOMs (`sample_bom.xlsx`) as well as flat tender &amp; procurement sheets (`sample_bid_checklist.xlsx`):
 
 <p align="center">
-  <img src="docs/images/ui-check-result-en.png" alt="BOM Check Result Screenshot (English UI)" width="96%">
+  <img src="docs/images/ui-scenarios.png" alt="Three-Scenario Compliance Workspace" width="96%">
+</p>
+
+### 2. Bid / Procurement AVL &amp; BOM Audit Verdict (Bilingual EN / 中文 UI)
+Drop [`examples/sample_bid_checklist.xlsx`](examples/sample_bid_checklist.xlsx) or [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) to flag unauthorized vendors/alternatives in red, conditional brands in amber, and export a dual-sheet redlined Excel report (click **`EN / 中文`** in the top bar anytime):
+
+<p align="center">
+  <img src="docs/images/ui-bid-audit-en.png" alt="Bid and Procurement AVL Audit Result (English UI)" width="96%">
 </p>
 
 <details>
-<summary><b>Click to preview Chinese UI (中文界面实拍图)</b></summary>
+<summary><b>Click to preview Multi-Level BOM Audit &amp; Chinese UI (多层 BOM 校核与中文实拍图)</b></summary>
+<p align="center">
+  <img src="docs/images/ui-check-result-en.png" alt="BOM Check Result (English UI)" width="96%">
+</p>
 <p align="center">
   <img src="docs/images/ui-check-result.png" alt="BOM Check Result (Chinese UI)" width="96%">
 </p>
@@ -115,11 +125,11 @@ python run_server.py
 docker compose up -d
 ```
 
-Open **http://127.0.0.1:8765** *(auto-detects browser language; click **`EN / 中文`** at top-right anytime, or append `?lang=en`)* and test in 30 seconds:
+Open **http://127.0.0.1:8765** *(auto-detects browser language; click **`EN / 中文`** at top-right anytime, or append `?lang=en`)* and try either built-in demo in 30 seconds:
 1. Sign in with the demo admin account: `admin` / `admin123` *(change immediately in production)*.
-2. Drag and drop [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) onto the **BOM Audit** tab.
-3. Select **Customer A (Demo)** → **Customer A PLAT-A1 Demo Project (Tier 3 Override)** → click **Run Compliance Audit**.
-4. Inspect the redlined Tier 3 catch and click **Export Redlined Excel** to download the archive-ready spreadsheet.
+2. **Route A — Hardware BOM Audit**: Select **Hardware BOM Audit** → upload [`examples/sample_bom.xlsx`](examples/sample_bom.xlsx) → click **Run Compliance Audit** to see Tier 3 override catch `ACB-4000A`.
+3. **Route B — Bid / Procurement AVL Audit**: Select **Bid / RFP Deviation Audit** → upload [`examples/sample_bid_checklist.xlsx`](examples/sample_bid_checklist.xlsx) → watch it flag unauthorized vendor &amp; conditional brand directly from spreadsheet `Brand` + `Model` columns.
+4. Click **Export Redlined Excel** to download the archive-ready dual-sheet spreadsheet.
 
 ---
 

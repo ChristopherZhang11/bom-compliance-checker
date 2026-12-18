@@ -684,7 +684,14 @@ def _node_matches_locator(node: BomNode, category: str, rule: EffectiveRule | No
             return True
         if any(ex.upper() in desc_u for ex in ACCESSORY_EXCLUDE_KWS):
             return False
-        return bool(category) and (category.upper() in desc_u)
+        if not category:
+            return False
+        cat_u = category.upper()
+        if cat_u in desc_u:
+            return True
+        # 支持招投标/采购通用斜杠或括号复合类别（如 "交换机/路由器"、"储能变流器 (PCS)"）
+        tokens = [t.strip().upper() for t in re.split(r"[/、,，()（）\s]+", category) if len(t.strip()) >= 2]
+        return any(tok in desc_u for tok in tokens)
 
     anc_u = _node_anc_upper(node)
 
@@ -782,13 +789,22 @@ def _make_finding(
     cond: list[str] | None = None,
     category_override: str | None = None,
 ) -> CheckFinding:
+    if node:
+        m_txt = (node.model or "").strip()
+        b_txt = (getattr(node, "brand", "") or "").strip()
+        if b_txt and m_txt and m_txt != "/":
+            display_bm = f"{b_txt} | {m_txt}"
+        else:
+            display_bm = m_txt if (m_txt and m_txt != "/") else (b_txt or "/")
+    else:
+        display_bm = ""
     return CheckFinding(
         row=node.row if node else None,
         part_no=node.part_no if node else "",
         parent_summary=node.parent_summary if node else "",
         desc=node.desc if node else "",
         category=category_override or rule.category,
-        bom_model=(node.model or "/") if node else "",
+        bom_model=display_bm,
         verdict=verdict,
         verdict_label=verdict_label,
         blocks_archive=blocks_archive,
@@ -815,6 +831,7 @@ def _evaluate_node(node: BomNode, rule: EffectiveRule) -> CheckFinding:
     """
     catalog = get_material_catalog()
     alts = split_alternatives(node.model)
+    explicit_brands = [canon_brand(b) for b in split_alternatives(getattr(node, "brand", "")) if b]
     allowed_brands_set = {canon_brand(b) for b in rule.allowed_brands if b}
     cond_brands_set = {canon_brand(b) for b in rule.conditional_brands if b}
 
@@ -828,6 +845,23 @@ def _evaluate_node(node: BomNode, rule: EffectiveRule) -> CheckFinding:
             )
 
     if not alts:
+        if explicit_brands and (allowed_brands_set or cond_brands_set):
+            bad_b = [b for b in explicit_brands if not brand_in_set(b, allowed_brands_set) and not brand_in_set(b, cond_brands_set)]
+            cond_b = [b for b in explicit_brands if brand_in_set(b, cond_brands_set)]
+            ok_b = [b for b in explicit_brands if brand_in_set(b, allowed_brands_set) and not brand_in_set(b, cond_brands_set)]
+            if bad_b:
+                rej = [f"{b}（表格品牌列，品牌不符）" for b in bad_b]
+                pas = [f"{b}（表格品牌列）" for b in ok_b]
+                msg = f"含不在要求范围内的品牌/供应商，必须剔除：{'、'.join(rej)}"
+                if pas:
+                    msg += f"（保留项：{'、'.join(pas)}）"
+                return _make_finding(rule, "FAIL_REMOVE", "不合格（需剔除）", True, msg, node=node, rejected=rej, passed=pas)
+            if cond_b:
+                cp = [f"{b}（表格品牌列）" for b in cond_b]
+                return _make_finding(rule, "PASS_COND", "需甲方确认", False, f"包含需甲方书面同意的品牌：{'、'.join(cp)}", node=node, cond=cp)
+            pas = [f"{b}（表格品牌列）" for b in ok_b]
+            return _make_finding(rule, "PASS", "合格", False, f"品牌/供应商匹配通过（{'、'.join(pas)}）", node=node, passed=pas)
+
         if not rule.allowed_models and (allowed_brands_set or cond_brands_set) and node.part_no:
             p_brands, p_src = catalog.lookup_brands(node.part_no, "", node.desc)
             if p_brands:
@@ -860,6 +894,8 @@ def _evaluate_node(node: BomNode, rule: EffectiveRule) -> CheckFinding:
 
     for alt in alts:
         brands, brand_src = catalog.lookup_brands(node.part_no, alt, node.desc)
+        if not brands and explicit_brands:
+            brands, brand_src = explicit_brands, "表格品牌列"
         primary_brand = brands[0] if len(brands) == 1 else (infer_brand(alt) or (brands[0] if brands else ""))
         model_ok = False
         if rule.allowed_models:
@@ -1133,6 +1169,7 @@ def run_check(
 
     return {
         "bom_filename": doc.filename,
+        "header_row": doc.header_row,
         "root_part_no": doc.root_part_no,
         "root_desc": doc.root_desc,
         "root_model": doc.root_model,
